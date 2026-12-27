@@ -1249,6 +1249,13 @@
   #mBody .lcard > .li, #mBody .lcard > .primary { grid-column: 1 / -1; }
   #mBody .lcard > .avatar { grid-column: 1; margin: 0; } #mBody .lcard > :not(.li):not(.primary):not(.avatar) { justify-self: end; }
   #mBody .lcard:not(.mine)::before, #mBody .lcard:not(.mine)::after { display: none !important; }
+  .xacts { display: flex; gap: 8px; padding: 8px 14px 16px; } .xacts > button { flex: 1; margin: 0; }
+  .xsheet h3 { text-align: center; } .xrow { display: block; width: 100%; margin: 6px 0; padding: 14px; border: 0; border-radius: 14px; background: var(--field); color: var(--text); font: inherit; text-align: left; }
+  .xsel { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; } .xsel select { flex: 1; max-width: 70%; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); color: var(--text); font: inherit; font-size: 16px; }
+  .ngrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 140px)); gap: 8px; justify-content: center; padding: 8px; }
+  .ncard { display: flex; flex-direction: column; gap: 4px; text-align: center; min-width: 0; } .ncard > .primary { margin: 0; padding: 8px; min-height: 36px; font-size: 13px; }
+  .chgifts { padding: 12px !important; border: 1px solid rgba(160,110,255,.45) !important; background: linear-gradient(160deg, rgba(140,90,255,.22), transparent 70%), var(--field) !important; }
+  .cts > button, #mBody .ct { font-size: 12px; min-width: 0; padding-left: 4px; padding-right: 4px; }
 </style>
 </head>
 <body>
@@ -2971,12 +2978,13 @@
     hero.append(mk("div", "w-h", "Staxgram Маркет"), bal, mk("div", "w-sub", "Номера +888 и коллекционные @username. Покупайте, продавайте, коллекционируйте."));
     body.appendChild(hero);
     const tabs = mk("div", "ctabs");
-    ["Магазин", "Рынок номеров", "Рынок username"].forEach((lb, i) => { const b = mk("button", "ct" + (mTab === i ? " on" : ""), lb); b.type = "button"; b.addEventListener("click", () => { mTab = i; renderMarket(); }); tabs.appendChild(b); });
+    ["Магазин", "Номера", "Username", "NFT"].forEach((lb, i) => { const b = mk("button", "ct" + (mTab === i ? " on" : ""), lb); b.type = "button"; b.addEventListener("click", () => { mTab = i; renderMarket(); }); tabs.appendChild(b); });
     body.appendChild(tabs);
     if (mTab === 0) { const q = mk("div", "quick"); [["gem", "Подарки", () => openCatalog()], ["user", "Мои активы", openAssets], ["phone", "Номера", () => { mTab = 1; renderMarket(true); }], ["at", "Username", () => { mTab = 2; renderMarket(true); }]].forEach(([ic, l, fn]) => { const b = mk("button"), i = mk("i"); b.type = "button"; i.innerHTML = ci(ic); b.append(i, document.createTextNode(l)); b.addEventListener("click", fn); q.appendChild(b); }); body.appendChild(q); }
-    else { const pr = Object.values(listings).filter((l) => l.kind === (mTab === 1 ? "number" : "username")).map((l) => l.price), q = mk("div", "kpis mk3"); [["Лотов", pr.length], ["Мин. цена", pr.length ? Math.min(...pr) : 0], ["Макс. цена", pr.length ? Math.max(...pr) : 0]].forEach(([l, v]) => { const d = mk("div"); d.append(mk("b", "", fmtC(v)), mk("span", "", l)); q.appendChild(d); }); body.appendChild(q); }
+    else { const pr = Object.values(listings).filter((l) => l.kind === (mTab === 1 ? "number" : mTab === 2 ? "username" : "gift")).map((l) => l.price), q = mk("div", "kpis mk3"); [["Лотов", pr.length], ["Мин. цена", pr.length ? Math.min(...pr) : 0], ["Макс. цена", pr.length ? Math.max(...pr) : 0]].forEach(([l, v]) => { const d = mk("div"); d.append(mk("b", "", fmtC(v)), mk("span", "", l)); q.appendChild(d); }); body.appendChild(q); }
     const gb = mk("button", "giftbanner"); gb.type = "button"; gb.innerHTML = '<img alt=""><span><b>Подарки</b><small>Plush Pepe · коллекционные NFT</small></span>';
     gb.querySelector("img").src = gthumb("cosmos"); gb.addEventListener("click", () => openCatalog()); if (mTab === 0) body.appendChild(gb);
+    if (mTab === 3) { renderNft(body); return; }
     if (mTab === 1) { renderListings(body, "number"); return; }
     if (mTab === 2) { renderListings(body, "username"); return; }
     body.appendChild(verifyCard());
@@ -3635,6 +3643,7 @@
         const btns = [[u.verified ? "Снять галочку" : "Галочка", false, () => setFlag(uid, "verified", u.verified, u.verified ? "Галочка снята" : "Верифицирован")]];
         btns.push([u.premium ? "Забрать Premium" : "Выдать Premium ⭐", false, () => setFlag(uid, "premium", u.premium, u.premium ? "Premium снят" : "Premium выдан")]);
         btns.push(["⭐ Звёзды…", false, () => starsSheet(uid, u)]);
+        btns.push(["NFT пользователя (" + Object.values(gifts).filter((g) => g?.owner === uid).length + ")", false, () => adminNfts(uid)]);
         btns.push(["Значок: " + (u.leftBadge === "major" ? "Major" : u.leftBadge === "hold" ? "Hold" : "Нет"), false, () => badgeSheet(uid, u)]);
         btns.push(["Выдать +888", false, () => grantNumberSheet(uid, u)]);
         btns.push(["Выдать @username", false, () => grantUsernameSheet(uid, u)]);
@@ -5123,6 +5132,96 @@ username юзернейм имя пользователя=Изменить @user
   // ---------- защита от копирования и скачивания ----------
   const editable = (t) => t.closest?.("input, textarea, [contenteditable=true]");
   ["contextmenu", "dragstart", "copy", "selectstart"].forEach((n) => document.addEventListener(n, (e) => { const t = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (t && !editable(t)) e.preventDefault(); }, true));
+  // ---------- передача, продажа NFT, подарки каналам, NFT в админке ----------
+  const SEND_FEE = 100;
+  const gname = (g) => "Plush Pepe #" + fmtN(g.num);
+  const xbtn = (cls, text, fn) => { const b = mk("button", cls, text); b.type = "button"; b.addEventListener("click", () => Promise.resolve(fn()).catch((e) => toast("Не получилось: " + (e.message || e)))); return b; };
+  const sheetBox = (title) => { const box = mk("div", "pad gsheet xsheet"); box.appendChild(mk("h3", "", title)); return box; };
+  const tile = (g, fn) => { const b = xbtn("ttile", "", fn); b.append(gcanvas(g), mk("span", "rib", "#" + fmtN(g.num))); return b; };
+  const release = (id, uid) => { const up = { ["marketListings/gift_" + id]: null }, u = users[uid]; if (u) { for (const [k, v] of Object.entries(u.pinnedGifts || {})) if (v === id) up[`users/${uid}/pinnedGifts/${k}`] = null; if (u.wornGift === id) up[`users/${uid}/wornGift`] = null; } return up; };
+  const canPay = (price) => { if (me.frozen) return toast("❄️ Аккаунт заморожен"), false; if ((me.stars || 0) < price) return toast("Не хватает " + fmtN(price - (me.stars || 0)) + " ⭐"), false; return true; };
+  function sendSheet(id) {
+    const g = gifts[id], box = sheetBox("Передать " + gname(g));
+    box.appendChild(mk("p", "muted", "Комиссия " + SEND_FEE + " ⭐. Получатели — аккаунты и каналы на этом устройстве."));
+    const to = [...Object.entries(users).filter(([u]) => u !== g.owner).map(([u, x]) => [u, "👤 " + (x.name || x.username || "Без имени")]), ...Object.entries(channels).filter(([c]) => "ch:" + c !== g.owner).map(([c, x]) => ["ch:" + c, "📢 " + x.name])];
+    if (!to.length) box.appendChild(mk("p", "muted", "Пока некому: создайте второй аккаунт или канал."));
+    to.forEach(([who, label]) => box.appendChild(xbtn("xrow", label, async () => {
+      if (!canPay(SEND_FEE) || !(await confirmBuy("Передать " + gname(g) + " → " + label.slice(3), SEND_FEE))) return;
+      if (gifts[id]?.owner !== me.uid || !canPay(SEND_FEE)) return;
+      await update(ref(db), { ...release(id, me.uid), [`gifts/${id}/owner`]: who, [`users/${me.uid}/stars`]: me.stars - SEND_FEE });
+      toast("Подарок передан", true);
+    })));
+    gshow(box);
+  }
+  function sellGift(id) {
+    const box = sheetBox("Продать " + gname(gifts[id])), inp = mk("input", "mfind"); inp.type = "number"; inp.min = 100; inp.placeholder = "Цена в звёздах (от 100)";
+    box.append(inp, xbtn("primary", "Выставить на рынок", async () => {
+      const price = Math.floor(+inp.value); if (!(price >= 100 && price <= 1e9)) return toast("Цена от 100 ⭐");
+      if (gifts[id]?.owner !== me.uid || me.frozen) return toast("Сейчас нельзя");
+      await update(ref(db), { ["marketListings/gift_" + id]: { kind: "gift", item: id, price, seller: me.uid, createdAt: Date.now() } });
+      await closeLayerAsync(); toast("Подарок на Рынке NFT", true);
+    })); gshow(box);
+  }
+  const baseOpenGift = openGift;
+  openGift = function (id) {
+    baseOpenGift(id);
+    const g = gifts[id], box = document.querySelector("#sheet .gsheet.nft"); if (!g || !box) return;
+    const own = g.owner === me.uid, chOwn = String(g.owner).startsWith("ch:") && channels[g.owner.slice(3)]?.owner === me.uid;
+    const row = mk("div", "xacts");
+    if (own) { row.appendChild(xbtn("primary", "Передать · " + SEND_FEE + " ⭐", () => sendSheet(id))); const lot = listings["gift_" + id]; row.appendChild(lot ? xbtn("primary ghost", "Снять с продажи", async () => { await update(ref(db), { ["marketListings/gift_" + id]: null }); toast("Снято с продажи", true); }) : xbtn("primary ghost", "Продать", () => sellGift(id))); }
+    if (chOwn) row.appendChild(xbtn("primary ghost", "Забрать из канала", async () => { await update(ref(db), { [`gifts/${id}/owner`]: me.uid }); toast("Подарок у вас", true); }));
+    box.appendChild(row);
+  };
+  function renderNft(body) {
+    const grid = mk("div", "ngrid"), lots = Object.entries(listings).filter(([, l]) => l?.kind === "gift" && gifts[l.item]?.owner === l.seller).sort((a, b) => b[1].createdAt - a[1].createdAt);
+    lots.forEach(([lid, l]) => {
+      const g = gifts[l.item], mine = l.seller === me.uid, card = mk("div", "ncard");
+      card.append(tile(g, () => openGift(l.item)), mk("small", "", nameOf(l.seller, "")), xbtn("primary", mine ? "Снять" : fmtN(l.price) + " ⭐", async () => {
+        if (mine) return update(ref(db), { ["marketListings/" + lid]: null }).then(() => renderMarket(true));
+        if (!canPay(l.price) || !(await confirmBuy(gname(g), l.price))) return;
+        if (gifts[l.item]?.owner !== l.seller || !listings[lid] || !canPay(l.price)) return toast("Лот уже недоступен");
+        await update(ref(db), { ...release(l.item, l.seller), [`gifts/${l.item}/owner`]: me.uid, [`users/${me.uid}/stars`]: me.stars - l.price, [`users/${l.seller}/stars`]: (users[l.seller]?.stars || 0) + l.price });
+        toast("Подарок ваш!", true); setTimeout(() => renderMarket(true), 400);
+      }));
+      grid.appendChild(card);
+    });
+    body.appendChild(grid);
+    if (!lots.length) body.appendChild(mk("div", "note", "Пока никто не продаёт NFT. Откройте свой подарок и нажмите «Продать»."));
+  }
+  async function giftToChannel(cid) {
+    const id = push(ref(db, "gifts")).key, num = ((await get(ref(db, "giftSeq"))).val() || 0) + 1;
+    if (num > GIFT_LIMIT) return toast("Все подарки раскуплены");
+    if (!canPay(GIFT_PRICE) || !(await confirmBuy("Подарок каналу · Plush Pepe #" + num, GIFT_PRICE)) || !canPay(GIFT_PRICE)) return;
+    await update(ref(db), { ["gifts/" + id]: { owner: "ch:" + cid, num, upgraded: false, from: me.uid }, giftSeq: num, [`users/${me.uid}/stars`]: me.stars - GIFT_PRICE });
+    toast("Подарок отправлен каналу", true);
+  }
+  const baseOpenInfo = openInfo;
+  openInfo = function (cfg) {
+    baseOpenInfo(cfg);
+    const body = $("iBody"); if (body.dataset.kind !== "channel" || !current) return;
+    const cid = current.id, card = mk("div", "cardbox chgifts"), grid = mk("div", "ngrid");
+    const list = Object.entries(gifts).filter(([, g]) => g?.owner === "ch:" + cid);
+    list.forEach(([id, g]) => grid.appendChild(tile(g, () => openGift(id))));
+    card.append(mk("div", "label", "Подарки канала · " + list.length), list.length ? grid : mk("p", "muted", "Подарите каналу первый подарок."), xbtn("primary", "🎁 Подарить · " + fmtN(GIFT_PRICE) + " ⭐", () => giftToChannel(cid)));
+    body.insertBefore(card, body.children[2] || null);
+  };
+  function adminNfts(uid) {
+    const box = sheetBox("NFT: " + (users[uid]?.name || "пользователь")), list = Object.entries(gifts).filter(([, g]) => g?.owner === uid);
+    if (!list.length) box.appendChild(mk("p", "muted", "Подарков нет."));
+    const grid = mk("div", "ngrid"); box.appendChild(grid);
+    list.forEach(([id, g]) => { const c = mk("div", "ncard"); c.append(tile(g, () => openGift(id)), mk("small", "", g.upgraded ? MODELS[g.m]?.[0] || "NFT" : "Не улучшен")); if (!g.upgraded) c.appendChild(xbtn("primary", "Улучшить", () => adminUpgrade(uid, id))); grid.appendChild(c); });
+    gshow(box);
+  }
+  function adminUpgrade(uid, id) {
+    if (me.email !== ADMIN_EMAIL && auth.currentUser?.email !== ADMIN_EMAIL && !coAdminsAll[me.uid]) return toast("Только для админа");
+    const box = sheetBox("Улучшить " + gname(gifts[id])), stage = mk("div"), pick = { m: Object.keys(MODELS)[0], b: 0, p: 0, upgraded: true };
+    const paint = () => stage.replaceChildren(gcanvas(pick, true));
+    const select = (label, key, opts) => { const l = mk("label", "xsel", label), sel = mk("select"); opts.forEach(([v, t]) => { const o = mk("option", "", t); o.value = v; sel.appendChild(o); }); sel.addEventListener("change", () => { pick[key] = key === "m" ? sel.value : +sel.value; paint(); }); l.appendChild(sel); return l; };
+    box.append(stage, select("Модель", "m", Object.entries(MODELS).map(([k, x]) => [k, x[0]])), select("Фон", "b", BACKS.map((x, i) => [i, x[0]])), select("Узор", "p", SYMS.map((x, i) => [i, Array.isArray(x) ? x[0] : x.name || x])),
+      xbtn("primary", "Улучшить подарок", async () => { if (gifts[id]?.upgraded) return toast("Уже улучшен"); await update(ref(db), { [`gifts/${id}/m`]: pick.m, [`gifts/${id}/b`]: pick.b, [`gifts/${id}/p`]: pick.p, [`gifts/${id}/upgraded`]: true }); toast("Подарок улучшен", true); setTimeout(() => adminNfts(uid), 300); }));
+    paint(); gshow(box);
+  }
+
   // ---------- кнопки форм без нативной отправки ----------
   const submitForm = (f) => f.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   HTMLFormElement.prototype.requestSubmit = function () { submitForm(this); };
