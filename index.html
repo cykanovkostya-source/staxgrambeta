@@ -1283,6 +1283,30 @@
   @media (prefers-reduced-motion: reduce) { .gsend::after { animation: none; } }
   #chatTitle .gworn { width: 24px; height: 24px; margin-left: 4px; object-fit: contain; flex: none; vertical-align: middle; }
   .nm .gworn { width: 19px; height: 19px; margin-left: 3px; object-fit: contain; flex: none; vertical-align: middle; }
+  #iBody[data-kind="channel"] .phead.gifted { padding-bottom: 16px !important; }
+  #iBody[data-kind="channel"] .phead.gifted :is(.pname, .st) { color: #fff !important; }
+  #iBody .pname .gworn { cursor: pointer; padding: 4px; margin: -4px -4px -4px 0; box-sizing: content-box; }
+  /* ценник */
+  .ptag { display: inline-flex !important; align-items: center; justify-content: center; gap: 7px; padding: 7px 16px 7px 11px !important; border-radius: 30px !important; background: linear-gradient(180deg, rgba(60,38,0,.78), rgba(35,20,0,.78)) !important; border: 1px solid rgba(255,196,60,.65) !important; box-shadow: 0 4px 14px rgba(255,170,0,.28), inset 0 1px 0 rgba(255,255,255,.14); white-space: nowrap; }
+  .ptag b { font-size: 19px !important; font-weight: 800; letter-spacing: .3px; color: #ffd45c !important; font-variant-numeric: tabular-nums; }
+  .pstar { width: 23px; height: 23px; flex: none; filter: drop-shadow(0 1px 3px rgba(255,160,0,.6)); }
+  /* карточка лота */
+  #mBody .lcard .li { min-height: 124px; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+  #mBody .lcard .li b { font-size: clamp(20px, 6.4vw, 27px); letter-spacing: .5px; text-shadow: 0 2px 10px rgba(0,0,0,.3); white-space: nowrap; }
+  #mBody .lcard > .avatar { width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; font-size: 17px !important; margin-left: 4px !important; }
+  #mBody .lcard > .ptag { justify-self: end; }
+  /* просмотр лота */
+  .gsheet.lotview { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+  .gsheet.lotview > * { grid-column: 1 / -1; margin: 0 !important; min-width: 0; width: 100%; box-sizing: border-box; }
+  .gsheet.lotview > .half { grid-column: auto; min-height: 50px; border-radius: 16px; background: var(--field); }
+  .lotview .lothero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 34px 14px 28px !important; box-shadow: 0 14px 34px rgba(60,60,220,.35); }
+  .lotview .lothero[data-type="number"] { background: linear-gradient(140deg,#14a89a,#18479c) !important; }
+  .lotview .lothero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0, rgba(255,255,255,.35), transparent 55%), radial-gradient(rgba(255,255,255,.16) 1.5px, transparent 2px) 0 0 / 22px 22px; pointer-events: none; }
+  .lotview .lothero > * { position: relative; } .lotview .lothero > b { font-size: clamp(24px, 7.6vw, 32px); text-shadow: 0 3px 14px rgba(0,0,0,.35); }
+  .lotview .lothero .ptag b { font-size: 23px !important; }
+  .lotview .slink { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; background: var(--field); }
+  .lotview > :is(.mfind, input) { min-height: 50px; border-radius: 16px; text-align: center; font-size: 18px; font-weight: 700; }
+  .lotview > button { border-radius: 16px; min-height: 50px; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -4617,7 +4641,7 @@
   }
   const STAR = '<svg class="stari" viewBox="0 0 24 24"><path fill="#ffc533" stroke="#f08c00" stroke-width="1.4" stroke-linejoin="round" d="m12 2.500 2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.9z"/></svg>';
   const starEl = (cls) => { const e = mk("span", cls); e.innerHTML = STAR; return e; };
-  const priceTag = (n) => { const e = starEl("ptag"); e.append(fmtN(n)); return e; };
+  let priceTag = (n) => { const e = starEl("ptag"); e.append(fmtN(n)); return e; };
   let gifts = {}, sold = 0;
   onAuthStateChanged(auth, (u) => {
     if (!u) return;
@@ -5310,6 +5334,12 @@ username юзернейм имя пользователя=Изменить @user
     const send = card.querySelector(":scope > .primary"); if (send) { send.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 13h7v9H6a2 2 0 0 1-2-2zm9 0h7v7a2 2 0 0 1-2 2h-5zM3 8a1 1 0 0 1 1-1h7v4.5H4a1 1 0 0 1-1-1zm10-1h7a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1h-7z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 7C10.5 3.5 9 2.3 7.6 2.8 6 3.4 6 6 8 7zm0 0c1.500-3.500 3-4.700 4.400-4.200C18 3.400 18 6 16 7z"/></svg><span>Отправить подарок</span>'; send.classList.add("gsend"); }
     const name = body.querySelector(".pname"), worn = gifts[ch.wornGift];
     if (name) putWorn(name, cid);
+    // фон и узор надетого подарка, как в профиле
+    const head = body.querySelector(".phead"), w = gifts[ch.wornGift]?.owner === "ch:" + cid ? gifts[ch.wornGift] : null;
+    if (head) {
+      head.classList.remove("gifted"); head.style.background = ""; head.querySelectorAll(":scope > .gpat").forEach((e) => e.remove());
+      if (w?.upgraded) { head.classList.add("gifted"); head.style.background = gbg(w.b); head.insertAdjacentHTML("afterbegin", gpattern(w.p)); }
+    }
     const pav = body.querySelector(".pav"); if (!pav) return;
     pav.querySelector(".orbit")?.remove(); if (!pins.length) return;
     const orbit = mk("div", "orbit");
@@ -5326,6 +5356,11 @@ username юзернейм имя пользователя=Изменить @user
     old?.remove(); el.dataset.worn = key; if (!key) return;
     const i = mk("img", "gworn"); i.alt = ""; i.src = gthumb(g.m); el.appendChild(i); animate(i, g.m, true);
   }
+  // нажатие на надетый значок открывает подарок
+  document.addEventListener("click", (e) => {
+    const icon = e.target.closest?.("#iBody[data-kind=channel] .pname .gworn"), id = icon && current && channels[current.id]?.wornGift;
+    if (id && gifts[id]) { e.preventDefault(); e.stopPropagation(); openGift(id); }
+  }, true);
   function paintWorn() {
     document.querySelectorAll("[data-ch] .nm").forEach((el) => putWorn(el, el.closest("[data-ch]").dataset.ch));
     if (current?.channel) putWorn($("chatTitle"), current.id);
@@ -5334,6 +5369,17 @@ username юзернейм имя пользователя=Изменить @user
   updateHeader = function () { prevHeader(); paintWorn(); };
   onValue(ref(db, "gifts"), (s) => { gifts = s.val() || {}; setTimeout(paintWorn, 60); });
   onValue(ref(db, "channels"), () => setTimeout(paintWorn, 80));
+  // ценник с нарисованной звездой и новое окно лота
+  const LOTSTAR = '<svg class="pstar" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff9500"/></linearGradient></defs><path fill="url(#sg)" stroke="#fff3c4" stroke-width=".8" stroke-linejoin="round" d="M12 1.8l3 6.4 6.9.9-5.1 4.800 1.300 6.900L12 17.400l-6.100 3.400 1.300-6.900L2.100 9.100 9 8.200z"/></svg>';
+  const basePrice = priceTag;
+  priceTag = (n) => { const e = basePrice(n); e.classList.add("ptag"); e.innerHTML = LOTSTAR + "<b>" + fmtN(n) + "</b>"; return e; };
+  const baseLot = openLot;
+  openLot = function (id, l) {
+    baseLot(id, l);
+    const box = document.querySelector("#sheet .gsheet"); if (!box?.querySelector(".lothero")) return;
+    box.classList.add("lotview"); box.querySelector(".lothero").dataset.type = l.kind;
+    box.querySelectorAll(":scope > button").forEach((b) => { if (/Копировать|збранн/.test(b.textContent)) b.classList.add("half"); });
+  };
   // регистр username: ключ строчными, а показываем так, как ввели
   const typed = {};
   const keepCase = (e) => { const v = String(e.target.value || "").trim().replace(/^@/, ""); if (!/^[A-Za-z0-9_]{3,32}$/.test(v)) return; typed[v.toLowerCase()] = v; const o = read("usernames/" + v.toLowerCase()); if (e.type === "change" && me && o && (o === me.uid || channels[String(o).replace(/^ch:/, "")]?.owner === me.uid)) set(ref(db, "nameCase/" + v.toLowerCase()), v); };
