@@ -1256,6 +1256,33 @@
   .ncard { display: flex; flex-direction: column; gap: 4px; text-align: center; min-width: 0; } .ncard > .primary { margin: 0; padding: 8px; min-height: 36px; font-size: 13px; }
   .chgifts { padding: 12px !important; border: 1px solid rgba(160,110,255,.45) !important; background: linear-gradient(160deg, rgba(140,90,255,.22), transparent 70%), var(--field) !important; }
   .cts > button, #mBody .ct { font-size: 12px; min-width: 0; padding-left: 4px; padding-right: 4px; }
+  .gmenu { position: absolute; z-index: 20; top: 52px; right: 12px; display: flex; flex-direction: column; min-width: 190px; padding: 6px; border-radius: 16px; background: var(--panel); box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+  .gmenu[hidden] { display: none; } .gmenu button { display: flex; flex-direction: row !important; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 14px; border: 0; background: none !important; color: var(--text) !important; font: inherit; font-size: 15px; text-align: left; } .gmenu i { background: none; }
+  .gdots { position: absolute; z-index: 21; top: 10px; right: 12px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(0,0,0,.22); color: #fff; font-size: 22px; }
+  .gsheet.nft > :first-child { position: relative; }
+  .gacts > button { flex: 1; min-width: 0; } .gacts i { font-style: normal; }
+  .ttile { position: relative; } .gprice { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; padding: 4px 12px; border-radius: 20px; background: rgba(0,0,0,.5); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .ttile.onsale .rib { background: #35c24a !important; color: #fff; } .gpin { position: absolute; top: 6px; left: 6px; z-index: 3; font-size: 14px; }
+  .gsend { border-radius: 30px !important; min-height: 50px; font-weight: 700; } .gworn { width: 30px; height: 30px; object-fit: contain; vertical-align: middle; margin-left: 4px; }
+  .chgifts .ngrid { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 0; }
+  #mBody .ngrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 10px 12px; }
+  #mBody .ncard { gap: 6px; padding: 8px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 10px 22px rgba(0,0,0,.25); }
+  #mBody .ncard .ttile { width: 100%; aspect-ratio: 1; border-radius: 16px; overflow: hidden; } #mBody .ncard b { font-size: 15px; } #mBody .ncard small { color: var(--muted); }
+  #mBody .ncard > .primary { min-height: 42px; border-radius: 30px; font-size: 14px; font-weight: 700; }
+  /* аватарка на своём слое: не мигает, когда пузырь уходит за неё */
+  .pav { isolation: isolate; }
+  .pav > .avatar { position: relative; z-index: 3; transform: translateZ(0); will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  #iBody[data-kind="channel"] .pav { position: relative; width: 110px; height: 110px; margin: 0 auto 26px !important; }
+  #iBody .chgifts { border: 0 !important; background: var(--field) !important; }
+  .gmenu button svg { flex: none; width: 22px; height: 22px; }
+  .gsend { position: relative; overflow: hidden; display: flex !important; align-items: center; justify-content: center; gap: 10px; min-height: 52px; font-size: 16px; color: #fff !important; background: linear-gradient(135deg, #3aa8ff, #5b6cff 55%, #9b5cf6) !important; box-shadow: 0 8px 20px rgba(91,108,255,.38) !important; transition: transform .12s; }
+  .gsend svg { width: 24px; height: 24px; flex: none; }
+  .gsend::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); transform: translateX(-100%); animation: gshine 3.2s ease-in-out infinite; pointer-events: none; }
+  .gsend:active { transform: scale(.97); }
+  @keyframes gshine { 55%, 100% { transform: translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) { .gsend::after { animation: none; } }
+  #chatTitle .gworn { width: 24px; height: 24px; margin-left: 4px; object-fit: contain; flex: none; vertical-align: middle; }
+  .nm .gworn { width: 19px; height: 19px; margin-left: 3px; object-fit: contain; flex: none; vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -2405,7 +2432,7 @@
       const mine = c.lastFrom === me.uid, tm = c.lastTime ? fmtTime(c.lastTime) : "", un = c.unread || 0, mu = !!c.muted;
       if (c.type === "channel") {
         const title = (channels[id] && channels[id].name) || c.name || "Канал";
-        box.appendChild(itemEl(chAv(id, "lg", title), title, c.lastText || "Нет постов", tm, un, () => openChannel(id), "📢 ", mu ? " 🔇" : "", mu, !!(channels[id] && channels[id].verified), chatOpts(id, c)));
+        box.appendChild(Object.assign(itemEl(chAv(id, "lg", title), title, c.lastText || "Нет постов", tm, un, () => openChannel(id), "📢 ", mu ? " 🔇" : "", mu, !!(channels[id] && channels[id].verified), chatOpts(id, c)), {})); box.lastElementChild.dataset.ch = id; setTimeout(paintWorn);
       } else if (c.type === "group") {
         const title = (groupsMeta[id] && groupsMeta[id].name) || c.name;
         const last = (mine ? "Вы: " : (c.lastName ? c.lastName + ": " : "")) + (c.lastText || "");
@@ -2948,20 +2975,20 @@
     const card = mk("div", "mcard vcard"), tabs = mk("div", "vkinds"), plans = mk("div", "vplans"), state = mk("p", "mnote");
     const paint = () => {
       [...tabs.children].forEach((b) => b.classList.toggle("on", b.dataset.v === vKind));
-      const until = me.leftBadge === vKind ? me.leftBadgeUntil || 0 : 0;
-      state.textContent = until > Date.now() ? "Активна до " + new Date(until).toLocaleDateString("ru-RU") + ". Покупка продлит срок." : me.leftBadge === vKind && !me.leftBadgeUntil ? "Этот значок у вас уже есть навсегда." : "Значок появится слева от имени. Одновременно активен один.";
+      const my = users[me.uid] || me, until = my.leftBadge === vKind ? my.leftBadgeUntil || 0 : 0;
+      state.textContent = until > Date.now() ? "Активна до " + new Date(until).toLocaleDateString("ru-RU") + ". Покупка продлит срок." : my.leftBadge === vKind && !my.leftBadgeUntil ? "Этот значок у вас уже есть навсегда." : "Значок появится слева от имени. Одновременно активен один.";
     };
     Object.entries(VKINDS).forEach(([k, [label]]) => { const b = mk("button", ""); b.type = "button"; b.dataset.v = k; b.append(vMark(k), mk("span", "", label)); b.addEventListener("click", () => { vKind = k; paint(); }); tabs.appendChild(b); });
     VPLANS.forEach(([days, price, label]) => {
       const b = mk("button", "vplan"); b.type = "button"; b.append(mk("b", "", label), mk("span", "", fmtN(price) + " ⭐"));
       b.addEventListener("click", async () => {
         const kind = vKind;
-        if (me.leftBadge === kind && !me.leftBadgeUntil) return toast("Этот значок у вас уже есть навсегда");
+        const my = users[me.uid] || me; if (my.leftBadge === kind && !my.leftBadgeUntil) return toast("Этот значок у вас уже есть навсегда");
         if (me.frozen) return toast("❄️ Аккаунт заморожен: режим только для чтения");
         if ((me.stars || 0) < price) return toast("Не хватает " + fmtN(price - (me.stars || 0)) + " ⭐");
         if (!(await confirmBuy("Верификация " + VKINDS[kind][0] + " · " + label, price))) return;
         const st = me.stars || 0; if (st < price) return toast("Не хватает звёзд");
-        const until = Math.max(Date.now(), me.leftBadge === kind ? me.leftBadgeUntil || 0 : 0) + days * 864e5;
+        const until = Math.max(Date.now(), my.leftBadge === kind ? my.leftBadgeUntil || 0 : 0) + days * 864e5;
         await update(ref(db), { [`users/${me.uid}/stars`]: st - price, [`users/${me.uid}/leftBadge`]: kind, [`users/${me.uid}/leftBadgeUntil`]: until, [`users/${me.uid}/verify`]: null });
         toast("Верификация " + VKINDS[kind][0] + " подключена", true); setTimeout(() => renderMarket(true), 400);
       });
@@ -4703,7 +4730,7 @@
     row("Количество", fmtN(sold) + " / " + fmtN(GIFT_LIMIT) + " выпущено");
     const body = mk("div", "pad"); body.appendChild(tb);
     const all = mk("button", "linkbtn", "Все модели, фоны и узоры"); all.type = "button"; all.addEventListener("click", () => openVariants(0, id)); body.appendChild(all);
-    if (mine && !g.upgraded) body.appendChild(gbtn("Улучшить за", UP_PRICE, async () => { if (!(await confirmBuy("Улучшение Plush Pepe #" + g.num, UP_PRICE))) { return; } openGift(id); const bx = $("sheetBody").querySelector(".nft"); await upgradeGift(id, bx.querySelector(".gcanvas"), bx); }));
+    if ((mine || (String(g.owner).startsWith("ch:") && channels[g.owner.slice(3)]?.owner === me.uid)) && !g.upgraded) body.appendChild(gbtn("Улучшить за", UP_PRICE, async () => { if (!(await confirmBuy("Улучшение Plush Pepe #" + g.num, UP_PRICE))) { return; } openGift(id); const bx = $("sheetBody").querySelector(".nft"); await upgradeGift(id, bx.querySelector(".gcanvas"), bx); }));
     if (mine && g.upgraded) {
       const mu = users[me.uid] || me, on = !!mu.premium && mu.wornGift && mu.wornGift.id === id, pins = pinsOf(mu), pinned = pins.includes(id), acts = mk("div", "gacts");
       const act = (ic, label, fn) => { const b = mk("button"), x = mk("i"); b.type = "button"; x.innerHTML = ci(ic); b.append(x, document.createTextNode(label)); b.addEventListener("click", async () => { try { await fn(); } catch (e) { toast("Не получилось: " + (e.message || e)); } }); acts.appendChild(b); };
@@ -5138,7 +5165,9 @@ username юзернейм имя пользователя=Изменить @user
   const xbtn = (cls, text, fn) => { const b = mk("button", cls, text); b.type = "button"; b.addEventListener("click", () => Promise.resolve(fn()).catch((e) => toast("Не получилось: " + (e.message || e)))); return b; };
   const sheetBox = (title) => { const box = mk("div", "pad gsheet xsheet"); box.appendChild(mk("h3", "", title)); return box; };
   const tile = (g, fn) => { const b = xbtn("ttile", "", fn); b.append(gcanvas(g), mk("span", "rib", "#" + fmtN(g.num))); return b; };
-  const release = (id, uid) => { const up = { ["marketListings/gift_" + id]: null }, u = users[uid]; if (u) { for (const [k, v] of Object.entries(u.pinnedGifts || {})) if (v === id) up[`users/${uid}/pinnedGifts/${k}`] = null; if (u.wornGift === id) up[`users/${uid}/wornGift`] = null; } return up; };
+  const chOf = (g) => (String(g?.owner).startsWith("ch:") ? g.owner.slice(3) : null);
+  const holder = (g) => (chOf(g) ? channels[chOf(g)]?.owner : g?.owner);
+  const release = (id, uid) => { const up = { ["marketListings/gift_" + id]: null }, u = users[uid], c = chOf(gifts[id]); if (c) { up[`channels/${c}/pinnedGifts/${id}`] = null; if (channels[c]?.wornGift === id) up[`channels/${c}/wornGift`] = null; } if (u) { for (const [k, v] of Object.entries(u.pinnedGifts || {})) if (v === id) up[`users/${uid}/pinnedGifts/${k}`] = null; if (u.wornGift === id) up[`users/${uid}/wornGift`] = null; } return up; };
   const canPay = (price) => { if (me.frozen) return toast("❄️ Аккаунт заморожен"), false; if ((me.stars || 0) < price) return toast("Не хватает " + fmtN(price - (me.stars || 0)) + " ⭐"), false; return true; };
   function sendSheet(id) {
     const g = gifts[id], box = sheetBox("Передать " + gname(g));
@@ -5147,7 +5176,7 @@ username юзернейм имя пользователя=Изменить @user
     if (!to.length) box.appendChild(mk("p", "muted", "Пока некому: создайте второй аккаунт или канал."));
     to.forEach(([who, label]) => box.appendChild(xbtn("xrow", label, async () => {
       if (!canPay(SEND_FEE) || !(await confirmBuy("Передать " + gname(g) + " → " + label.slice(3), SEND_FEE))) return;
-      if (gifts[id]?.owner !== me.uid || !canPay(SEND_FEE)) return;
+      if (holder(gifts[id]) !== me.uid || !canPay(SEND_FEE)) return;
       await update(ref(db), { ...release(id, me.uid), [`gifts/${id}/owner`]: who, [`users/${me.uid}/stars`]: me.stars - SEND_FEE });
       toast("Подарок передан", true);
     })));
@@ -5157,7 +5186,7 @@ username юзернейм имя пользователя=Изменить @user
     const box = sheetBox("Продать " + gname(gifts[id])), inp = mk("input", "mfind"); inp.type = "number"; inp.min = 100; inp.placeholder = "Цена в звёздах (от 100)";
     box.append(inp, xbtn("primary", "Выставить на рынок", async () => {
       const price = Math.floor(+inp.value); if (!(price >= 100 && price <= 1e9)) return toast("Цена от 100 ⭐");
-      if (gifts[id]?.owner !== me.uid || me.frozen) return toast("Сейчас нельзя");
+      if (holder(gifts[id]) !== me.uid || me.frozen) return toast("Сейчас нельзя");
       await update(ref(db), { ["marketListings/gift_" + id]: { kind: "gift", item: id, price, seller: me.uid, createdAt: Date.now() } });
       await closeLayerAsync(); toast("Подарок на Рынке NFT", true);
     })); gshow(box);
@@ -5173,13 +5202,13 @@ username юзернейм имя пользователя=Изменить @user
     box.appendChild(row);
   };
   function renderNft(body) {
-    const grid = mk("div", "ngrid"), lots = Object.entries(listings).filter(([, l]) => l?.kind === "gift" && gifts[l.item]?.owner === l.seller).sort((a, b) => b[1].createdAt - a[1].createdAt);
+    const grid = mk("div", "ngrid"), lots = Object.entries(listings).filter(([, l]) => l?.kind === "gift" && gifts[l.item]?.upgraded && holder(gifts[l.item]) === l.seller).sort((a, b) => b[1].createdAt - a[1].createdAt);
     lots.forEach(([lid, l]) => {
       const g = gifts[l.item], mine = l.seller === me.uid, card = mk("div", "ncard");
-      card.append(tile(g, () => openGift(l.item)), mk("small", "", nameOf(l.seller, "")), xbtn("primary", mine ? "Снять" : fmtN(l.price) + " ⭐", async () => {
+      card.append(tile(g, () => openGift(l.item)), mk("b", "", MODELS[g.m]?.[0] || "NFT"), mk("small", "", nameOf(l.seller, "")), xbtn("primary", mine ? "Снять" : fmtN(l.price) + " ⭐", async () => {
         if (mine) return update(ref(db), { ["marketListings/" + lid]: null }).then(() => renderMarket(true));
         if (!canPay(l.price) || !(await confirmBuy(gname(g), l.price))) return;
-        if (gifts[l.item]?.owner !== l.seller || !listings[lid] || !canPay(l.price)) return toast("Лот уже недоступен");
+        if (holder(gifts[l.item]) !== l.seller || !listings[lid] || !canPay(l.price)) return toast("Лот уже недоступен");
         await update(ref(db), { ...release(l.item, l.seller), [`gifts/${l.item}/owner`]: me.uid, [`users/${me.uid}/stars`]: me.stars - l.price, [`users/${l.seller}/stars`]: (users[l.seller]?.stars || 0) + l.price });
         toast("Подарок ваш!", true); setTimeout(() => renderMarket(true), 400);
       }));
@@ -5218,9 +5247,100 @@ username юзернейм имя пользователя=Изменить @user
     const paint = () => stage.replaceChildren(gcanvas(pick, true));
     const select = (label, key, opts) => { const l = mk("label", "xsel", label), sel = mk("select"); opts.forEach(([v, t]) => { const o = mk("option", "", t); o.value = v; sel.appendChild(o); }); sel.addEventListener("change", () => { pick[key] = key === "m" ? sel.value : +sel.value; paint(); }); l.appendChild(sel); return l; };
     box.append(stage, select("Модель", "m", Object.entries(MODELS).map(([k, x]) => [k, x[0]])), select("Фон", "b", BACKS.map((x, i) => [i, x[0]])), select("Узор", "p", SYMS.map((x, i) => [i, Array.isArray(x) ? x[0] : x.name || x])),
-      xbtn("primary", "Улучшить подарок", async () => { if (gifts[id]?.upgraded) return toast("Уже улучшен"); await update(ref(db), { [`gifts/${id}/m`]: pick.m, [`gifts/${id}/b`]: pick.b, [`gifts/${id}/p`]: pick.p, [`gifts/${id}/upgraded`]: true }); toast("Подарок улучшен", true); setTimeout(() => adminNfts(uid), 300); }));
+      xbtn("primary", "Улучшить подарок", async () => { if (gifts[id]?.upgraded) return toast("Уже улучшен"); if (Object.values(gifts).some((x) => x?.upgraded && x.m === pick.m && +x.b === pick.b && +x.p === pick.p)) return toast("Такой NFT уже есть: выберите другую комбинацию"); await update(ref(db), { [`gifts/${id}/m`]: pick.m, [`gifts/${id}/b`]: pick.b, [`gifts/${id}/p`]: pick.p, [`gifts/${id}/upgraded`]: true, [`gifts/${id}/k`]: `${pick.m}_${pick.b}_${pick.p}`, [`giftCombos/${pick.m}_${pick.b}_${pick.p}`]: id }); toast("Подарок улучшен", true); setTimeout(() => adminNfts(uid), 300); }));
     paint(); gshow(box);
   }
+
+  // ---------- карточка как в Telegram, каналы, цены в профиле, регистр username ----------
+  onValue(ref(db, "marketListings"), (s) => { listings = s.val() || {}; });
+  const ic24 = (d) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const lotOf = (id) => { const l = listings["gift_" + id]; return l && gifts[id]?.upgraded && holder(gifts[id]) === l.seller ? l : null; };
+  async function buyLot(id) {
+    const l = lotOf(id); if (!l || !canPay(l.price) || !(await confirmBuy(gname(gifts[id]), l.price))) return;
+    if (!lotOf(id) || !canPay(l.price)) return toast("Лот уже недоступен");
+    await update(ref(db), { ...release(id, l.seller), [`gifts/${id}/owner`]: me.uid, [`users/${me.uid}/stars`]: me.stars - l.price, [`users/${l.seller}/stars`]: (users[l.seller]?.stars || 0) + l.price });
+    toast("Подарок ваш!", true);
+  }
+  const prevOpen = openGift;
+  openGift = function (id) {
+    prevOpen(id);
+    const g = gifts[id], box = document.querySelector("#sheet .gsheet.nft"); if (!g || !box) return;
+    box.querySelector(".xacts")?.remove();
+    const cid = String(g.owner).startsWith("ch:") ? g.owner.slice(3) : null, ch = cid && channels[cid], own = g.owner === me.uid, chOwn = ch?.owner === me.uid;
+    const art = box.firstElementChild, cap = box.querySelector(".cap"), body = box.querySelector(".pad");
+    let acts = box.querySelector(".gacts"); if (!acts && cap) { acts = mk("div", "gacts"); cap.appendChild(acts); art.classList.add("withacts"); }
+    const menu = mk("div", "gmenu"); menu.hidden = true;
+    const item = (label, fn) => menu.appendChild(xbtn("", label, fn));
+    const act = (icon, label, fn) => { const b = xbtn("", "", fn); const x = mk("i"); if (icon === "🏷") x.innerHTML = ic24("M3 12V3h9l9 9-9 9-9-9zM7.5 7.5h.01"); else x.textContent = icon; b.append(x, document.createTextNode(label)); acts.appendChild(b); };
+    [...(acts?.children || [])].forEach((b) => { if (/крепить|Поделиться/.test(b.textContent)) menu.appendChild(b); });
+    const star = ic24("M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"), pinIc = ic24("M9 3h6l-1 6 4 4H6l4-4zM12 13v8");
+    if (ch) box.querySelector(".gtable b")?.replaceChildren(ch.name);
+    if (chOwn) {
+      const pinned = Object.values(ch.pinnedGifts || {}).includes(id), worn = ch.wornGift === id, again = () => setTimeout(() => { if (document.querySelector("#sheet.open .gsheet.nft")) openGift(id); }, 150);
+      const pin = xbtn("", "", async () => { if (!pinned && Object.keys(ch.pinnedGifts || {}).length >= 6) return toast("Закрепить можно не больше 6"); await update(ref(db), { [`channels/${cid}/pinnedGifts/${id}`]: pinned ? null : id }); again(); });
+      pin.innerHTML = pinIc + (pinned ? "Открепить" : "Закрепить"); menu.appendChild(pin);
+      const share = xbtn("", "", () => copyText(`Plush Pepe #${g.num} · ${MODELS[g.m]?.[0] || "Обычный подарок"}`)); share.innerHTML = ic24("M14 4h6v6M20 4l-9 9M18 14v6H4V6h6") + "Поделиться"; menu.appendChild(share);
+      if (g.upgraded) { const w = xbtn("", "", async () => { await update(ref(db), { [`channels/${cid}/wornGift`]: worn ? null : id }); again(); }); w.innerHTML = "<i>" + star + "</i>" + (worn ? "Снять" : "Надеть"); acts.appendChild(w); }
+    }
+    if ((own || chOwn) && g.upgraded) {
+      const send = xbtn("", "", () => sendSheet(id)); send.innerHTML = "<i>" + ic24("M4 8h14l-4-4M20 16H6l4 4") + "</i>Передать"; acts.prepend(send);
+      act("🏷", lotOf(id) ? "Снять" : "Продать", async () => { if (!lotOf(id)) return sellGift(id); await update(ref(db), { ["marketListings/gift_" + id]: null }); openGift(id); });
+    }
+    if (chOwn) { const take = xbtn("", "Забрать себе", async () => { await update(ref(db), { ...release(id, null), [`gifts/${id}/owner`]: me.uid }); await closeLayerAsync(); }); menu.appendChild(take); }
+    if (menu.children.length) { const dots = xbtn("gdots", "⋮", () => { menu.hidden = !menu.hidden; }); art.append(dots, menu); }
+    const lot = lotOf(id); if (lot && lot.seller !== me.uid && body) body.prepend(xbtn("primary", "Купить за " + fmtN(lot.price) + " ⭐", () => buyLot(id)));
+  };
+  const priceTags = (box, owner) => box.querySelectorAll(".ttile").forEach((t) => {
+    const num = t.querySelector(".rib")?.textContent, hit = Object.entries(gifts).find(([, g]) => g?.owner === owner && "#" + fmtN(g.num) === num), lot = hit && lotOf(hit[0]);
+    if (lot) { t.classList.add("onsale"); t.querySelector(".rib").textContent = "продаётся"; t.appendChild(mk("span", "gprice", "⭐ " + fmtN(lot.price))); }
+  });
+  const prevFill = fillGifts;
+  fillGifts = function (box, uid) { prevFill(box, uid); priceTags(box, uid); };
+  function dressChannel() {
+    const body = $("iBody"), card = body.querySelector(".chgifts"); if (!card || body.dataset.kind !== "channel" || !current) return;
+    const cid = current.id, ch = channels[cid] || {}, list = Object.entries(gifts).filter(([, g]) => g?.owner === "ch:" + cid);
+    const pins = Object.values(ch.pinnedGifts || {}).filter((id) => list.some(([x]) => x === id));
+    list.sort((a, b) => pins.includes(b[0]) - pins.includes(a[0]) || b[1].num - a[1].num);
+    const state = JSON.stringify([cid, ch.wornGift, pins, list, Object.keys(listings)]); if (card.dataset.state === state) return; card.dataset.state = state;
+    card.querySelector(".label").textContent = "Подарки · " + list.length;
+    card.querySelector(":scope > p")?.toggleAttribute("hidden", !!list.length);
+    let grid = card.querySelector(".ngrid"); if (!grid) { grid = mk("div", "ngrid"); card.insertBefore(grid, card.querySelector(":scope > .primary")); }
+    grid.replaceChildren(...list.map(([gid, g]) => { const t = tile(g, () => openGift(gid)); if (pins.includes(gid)) t.insertAdjacentHTML("beforeend", '<span class="pin"><svg viewBox="0 0 24 24"><path fill="#fff" d="M9 3h6l-1 6 4 4v2h-5v6l-1 1-1-1v-6H6v-2l4-4z"/></svg></span>'); return t; }));
+    priceTags(grid, "ch:" + cid);
+    const send = card.querySelector(":scope > .primary"); if (send) { send.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 13h7v9H6a2 2 0 0 1-2-2zm9 0h7v7a2 2 0 0 1-2 2h-5zM3 8a1 1 0 0 1 1-1h7v4.5H4a1 1 0 0 1-1-1zm10-1h7a1 1 0 0 1 1 1v2.5a1 1 0 0 1-1 1h-7z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 7C10.5 3.5 9 2.3 7.6 2.8 6 3.4 6 6 8 7zm0 0c1.500-3.500 3-4.700 4.400-4.200C18 3.400 18 6 16 7z"/></svg><span>Отправить подарок</span>'; send.classList.add("gsend"); }
+    const name = body.querySelector(".pname"), worn = gifts[ch.wornGift];
+    if (name) putWorn(name, cid);
+    const pav = body.querySelector(".pav"); if (!pav) return;
+    pav.querySelector(".orbit")?.remove(); if (!pins.length) return;
+    const orbit = mk("div", "orbit");
+    pins.slice(0, 6).forEach((gid) => { const b = mk("span", "bub"), i = mk("img"); i.src = gthumb(gifts[gid].m); i.alt = "NFT"; b.appendChild(i); animate(i, gifts[gid].m, true); b.addEventListener("click", (e) => { e.stopPropagation(); openGift(gid); }); orbit.appendChild(b); });
+    pav.appendChild(orbit); spinOrbit(orbit, pav);
+  }
+  const prevInfo = openInfo;
+  openInfo = function (cfg) { prevInfo(cfg); dressChannel(); };
+  ["gifts", "channels", "marketListings"].forEach((path) => onValue(ref(db, path), () => setTimeout(dressChannel, 60)));
+  // подарок, который носит канал: шапка, список чатов и профиль, с анимацией
+  function putWorn(el, cid) {
+    const g = gifts[channels[cid]?.wornGift], key = g?.owner === "ch:" + cid ? g.m || "green" : "", old = el.querySelector(":scope > .gworn");
+    if (key && old && el.dataset.worn === key) return;
+    old?.remove(); el.dataset.worn = key; if (!key) return;
+    const i = mk("img", "gworn"); i.alt = ""; i.src = gthumb(g.m); el.appendChild(i); animate(i, g.m, true);
+  }
+  function paintWorn() {
+    document.querySelectorAll("[data-ch] .nm").forEach((el) => putWorn(el, el.closest("[data-ch]").dataset.ch));
+    if (current?.channel) putWorn($("chatTitle"), current.id);
+  }
+  const prevHeader = updateHeader;
+  updateHeader = function () { prevHeader(); paintWorn(); };
+  onValue(ref(db, "gifts"), (s) => { gifts = s.val() || {}; setTimeout(paintWorn, 60); });
+  onValue(ref(db, "channels"), () => setTimeout(paintWorn, 80));
+  // регистр username: ключ строчными, а показываем так, как ввели
+  const typed = {};
+  const keepCase = (e) => { const v = String(e.target.value || "").trim().replace(/^@/, ""); if (!/^[A-Za-z0-9_]{3,32}$/.test(v)) return; typed[v.toLowerCase()] = v; const o = read("usernames/" + v.toLowerCase()); if (e.type === "change" && me && o && (o === me.uid || channels[String(o).replace(/^ch:/, "")]?.owner === me.uid)) set(ref(db, "nameCase/" + v.toLowerCase()), v); };
+  document.addEventListener("input", keepCase, true); document.addEventListener("change", keepCase, true);
+  onValue(ref(db, "usernames"), (s) => { for (const k in s.val() || {}) if (typed[k] && typed[k] !== k && read("nameCase/" + k) !== typed[k]) set(ref(db, "nameCase/" + k), typed[k]); });
+  const fixText = (n) => { if (n.nodeType === 3) { if (n.nodeValue.includes("@")) { const v = n.nodeValue.replace(/(^|[^\w.])@([A-Za-z0-9_]{3,32})\b/g, (m, p, u) => p + "@" + (read("nameCase/" + u.toLowerCase()) || u)); if (v !== n.nodeValue) n.nodeValue = v; } } else n.childNodes.forEach(fixText); };
+  new MutationObserver((list) => list.forEach((m) => (m.type === "characterData" ? fixText(m.target) : m.addedNodes.forEach(fixText)))).observe(document.body, { childList: true, characterData: true, subtree: true });
 
   // ---------- кнопки форм без нативной отправки ----------
   const submitForm = (f) => f.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
