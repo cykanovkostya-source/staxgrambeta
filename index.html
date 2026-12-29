@@ -1321,6 +1321,39 @@
   .lotview .lothero > b, #mBody .lcard .li b { text-shadow: none !important; }
   #mBody .lcard .li { min-height: 108px; }
   #mBody .lcard > .avatar { box-shadow: none !important; border: 0 !important; outline: 0 !important; }
+  .phead { position: relative; }
+  .osic { position: absolute; z-index: 40; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; width: 24px; height: 24px; background: #fff; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+  :root[data-theme="light"] .osic, body.light .osic { background: #000; }
+  #iBody .phead .osic { top: 56px; }
+  .avatar.has-story { outline: 3px solid #3aa8ff; outline-offset: 3px; box-shadow: 0 0 0 7px rgba(155,92,246,.45); cursor: pointer; }
+  .stbar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; position: relative; z-index: 6; }
+  .stbar button { border: 0; border-radius: 20px; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(135deg,#3aa8ff,#9b5cf6); }
+  #storyview { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; background: #000; color: #fff; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+  .sv-bars { display: flex; gap: 4px; padding: 8px 10px 0; } .sv-bars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.3); overflow: hidden; } .sv-bars u { display: block; width: 0; height: 100%; background: #fff; }
+  .sv-head { display: flex; align-items: center; gap: 6px; padding: 8px 12px; } .sv-head b { flex: 1; font-size: 14px; } .sv-head button { width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 18px; }
+  .sv-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; touch-action: none; } .sv-stage > * { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+  .sv-cap { text-align: center; padding: 10px 16px; } .sv-foot { text-align: center; padding: 8px; opacity: .7; font-size: 13px; }
+  .xset { padding: 14px !important; } .xrowl { display: flex; justify-content: space-between; margin: 8px 0; } .xset input[type=range] { width: 100%; }
+  /* верификация */
+  .vcard { background: linear-gradient(160deg, rgba(60,140,255,.18), rgba(155,92,246,.14) 60%, transparent), var(--panel) !important; }
+  .vkinds button { min-height: 46px !important; border-radius: 14px !important; }
+  .vkinds button.on { box-shadow: 0 8px 22px rgba(60,140,255,.32); }
+  .vplan { position: relative; align-items: center; padding: 14px 8px !important; border-radius: 18px !important; } .vplan b { font-size: 16px !important; } .vplan span { padding: 2px 12px; border-radius: 20px; background: rgba(255,184,0,.16); color: #e59a00 !important; }
+  .vplan:last-child { border: 2px solid #ffb800 !important; } .vplan:last-child::before { content: "выгодно"; position: absolute; top: -9px; padding: 2px 10px; border-radius: 10px; background: #ffb800; color: #1c1c22; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+  /* баланс */
+  .wcard { border-radius: 28px !important; padding: 24px 20px !important; box-shadow: 0 18px 40px rgba(70,50,200,.38) !important; border: 1px solid rgba(255,255,255,.18) !important; }
+  .wcard .w-bal { flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 14px 16px; border-radius: 20px; background: rgba(255,255,255,.13); font-size: clamp(30px, 9vw, 46px) !important; font-variant-numeric: tabular-nums; }
+  /* компьютер */
+  @media (min-width: 900px) {
+    #app { display: block !important; visibility: visible !important; transform: none !important; }
+    #iBody, .page > .scroll > *, .page > :not(header):not(.bar) > .cardbox, .page .phead, .page .actions { max-width: 720px !important; }
+    .page :has(> .ttile) { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)) !important; }
+  }
+  .pav { position: relative; }
+  .pav > .avatar.has-story { outline: 0; box-shadow: none; }
+  .string { position: absolute; z-index: 2; pointer-events: none; line-height: 0; }
+  .stplus { position: absolute; z-index: 12; width: 32px; height: 32px; padding: 4px; border-radius: 50%; border: 3px solid var(--panel); background: #3390ec; cursor: pointer; }
+  .stplus svg { display: block; width: 100%; height: 100%; }
 </style>
 </head>
 <body>
@@ -5416,6 +5449,92 @@ username юзернейм имя пользователя=Изменить @user
     spin3d(box.querySelector(".lothero"), l.kind);
     box.querySelectorAll(":scope > button").forEach((b) => { if (/Копировать|збранн/.test(b.textContent)) b.classList.add("half"); });
   };
+  // ---------- устройство, истории, настройки ----------
+  const OSIC = {"android": "data:image/png;base64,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", "apple": "data:image/png;base64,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", "windows": "data:image/png;base64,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"};
+  const myOs = /Android/i.test(navigator.userAgent) ? "android" : /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "apple" : /Windows/.test(navigator.userAgent) ? "windows" : "";
+  let stories = {};
+  onValue(ref(db, "stories"), (s) => { stories = s.val() || {}; });
+  const storiesOf = (uid) => Object.entries(stories[uid] || {}).sort((a, b) => a[1].ts - b[1].ts);
+  const readData = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+  async function shrink(file) {
+    const url = URL.createObjectURL(file), img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, 1440 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); return c.toDataURL("image/jpeg", 0.85);
+  }
+  function addStory() {
+    const f = mk("input"); f.type = "file"; f.accept = "image/*,video/*";
+    f.addEventListener("change", async () => {
+      const file = f.files[0]; if (!file) return;
+      try {
+        const video = file.type.startsWith("video"); if (video && file.size > 30e6) return toast("Видео до 30 МБ");
+        const data = video ? await readData(file) : await shrink(file), text = prompt("Подпись к истории (необязательно)") || "";
+        await set(push(ref(db, "stories/" + me.uid)), { video, data, text: text.slice(0, 200), ts: Date.now() }); toast("История опубликована", true);
+      } catch (e) { toast("Не получилось открыть этот файл"); }
+    });
+    f.click();
+  }
+  function viewStories(uid, at = 0) {
+    const list = storiesOf(uid); if (!list.length) return;
+    const own = uid === me.uid, v = mk("div"), bars = mk("div", "sv-bars"), head = mk("div", "sv-head"), stage = mk("div", "sv-stage"), cap = mk("div", "sv-cap"), foot = mk("div", "sv-foot");
+    v.id = "storyview"; let i = at, p = 0, last = 0, hold = false, down = 0, media = null, url = "", muted = false, dead = false;
+    const close = () => { dead = true; URL.revokeObjectURL(url); v.remove(); removeEventListener("keydown", key); };
+    const show = (n) => {
+      if (n < 0) n = 0; if (n >= list.length) return close(); i = n; p = 0;
+      const [sid, st] = list[i]; URL.revokeObjectURL(url);
+      const [h, b64] = st.data.split(","), bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); url = URL.createObjectURL(new Blob([bytes], { type: h.slice(5, h.indexOf(";")) }));
+      media = mk(st.video ? "video" : "img"); media.src = url;
+      if (st.video) { media.playsInline = true; media.setAttribute("playsinline", ""); media.muted = muted; media.play().catch(() => { media.muted = muted = true; media.play().catch(() => {}); }); media.onended = () => show(i + 1); media.onerror = () => toast("Этот формат видео браузер не поддерживает"); }
+      stage.replaceChildren(media); cap.textContent = st.text || ""; cap.hidden = !st.text;
+      bars.replaceChildren(...list.map((_, k) => { const b = mk("i"); b.appendChild(mk("u")); if (k < i) b.firstChild.style.width = "100%"; return b; }));
+      title.textContent = (users[uid]?.name || "") + " · " + new Date(st.ts).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      if (!own && !st.views?.[me.uid]) set(ref(db, `stories/${uid}/${sid}/views/${me.uid}`), true);
+      foot.textContent = own ? "👁 " + Object.keys(st.views || {}).length + " просмотров" : "";
+    };
+    const title = mk("b"), sound = xbtn("", "🔊", () => { muted = !muted; if (media) media.muted = muted; sound.textContent = muted ? "🔇" : "🔊"; });
+    head.append(title, sound);
+    if (own) head.appendChild(xbtn("", "🗑", async () => { hold = true; if (confirm("Удалить историю?")) { await set(ref(db, `stories/${uid}/${list[i][0]}`), null); list.splice(i, 1); list.length ? show(Math.min(i, list.length - 1)) : close(); } hold = false; }));
+    head.appendChild(xbtn("", "✕", close));
+    stage.addEventListener("pointerdown", () => { down = Date.now(); hold = true; media?.pause?.(); });
+    stage.addEventListener("pointerup", (e) => { hold = false; media?.play?.()?.catch(() => {}); if (Date.now() - down < 250) show(e.clientX < innerWidth / 3 ? i - 1 : i + 1); });
+    stage.addEventListener("pointercancel", () => { hold = false; media?.play?.()?.catch(() => {}); });
+    const key = (e) => { if (e.key === "Escape") close(); if (e.key === "ArrowRight") show(i + 1); if (e.key === "ArrowLeft") show(i - 1); };
+    addEventListener("keydown", key);
+    const tick = (t) => {
+      if (dead) return; const dt = last ? t - last : 0; last = t;
+      if (media) { p = media.tagName === "VIDEO" ? media.currentTime / (media.duration || 1) : p + (hold ? 0 : dt / 5000); const u = bars.children[i]?.firstChild; if (u) u.style.width = Math.min(100, p * 100) + "%"; if (media.tagName === "IMG" && p >= 1) show(i + 1); }
+      requestAnimationFrame(tick);
+    };
+    v.append(bars, head, stage, cap, foot); document.body.appendChild(v); show(i); requestAnimationFrame(tick);
+  }
+  function dressHeads() {
+    if (!me) return;
+    if (myOs && users[me.uid] && users[me.uid].os !== myOs) set(ref(db, `users/${me.uid}/os`), myOs);
+    document.querySelectorAll(".phead").forEach((head) => {
+      const inInfo = !!head.closest("#iBody"); if (inInfo && head.closest("#iBody").dataset.kind) return;
+      const uid = inInfo ? infoCtx?.uid : me.uid; if (!uid) return;
+      const os = uid === me.uid ? myOs : users[uid]?.os; let ic = head.querySelector(":scope > .osic");
+      if (os) { if (!ic) { ic = mk("i", "osic"); head.appendChild(ic); } if (ic.dataset.os !== os) { ic.dataset.os = os; ic.style.webkitMaskImage = ic.style.maskImage = `url(${OSIC[os]})`; ic.title = os === "apple" ? "Apple" : os === "android" ? "Android" : "Windows"; } }
+      const pav = head.querySelector(".pav"), av = pav?.querySelector(":scope > .avatar"); if (!av) return;
+      const count = storiesOf(uid).length;
+      if (!av.dataset.st) { av.dataset.st = 1; av.addEventListener("click", (e) => { const u = av.dataset.uid; if (storiesOf(u).length) { e.stopImmediatePropagation(); viewStories(u); } }, true); }
+      av.dataset.uid = uid;
+      let ring = pav.querySelector(":scope > .string"), plus = pav.querySelector(":scope > .stplus");
+      const d = av.offsetWidth + 14, place = (el, x, y) => { el.style.left = x + "px"; el.style.top = y + "px"; };
+      if (!count) ring?.remove();
+      else {
+        if (!ring || ring.dataset.n !== count + ":" + d) {
+          ring?.remove(); ring = mk("span", "string"); ring.dataset.n = count + ":" + d; const r = d / 2 - 2, c = 2 * Math.PI * r, n = Math.min(count, 30), gap = n > 1 ? 6 : 0;
+          ring.innerHTML = `<svg width="${d}" height="${d}"><defs><linearGradient id="stg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34c76f"/><stop offset="1" stop-color="#3da1fd"/></linearGradient></defs><circle cx="${d / 2}" cy="${d / 2}" r="${r}" fill="none" stroke="url(#stg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${gap ? c / n - gap + " " + gap : "none"}" transform="rotate(-90 ${d / 2} ${d / 2})"/></svg>`;
+          pav.appendChild(ring);
+        }
+        place(ring, av.offsetLeft - 7, av.offsetTop - 7);
+      }
+      if (uid !== me.uid) { plus?.remove(); return; }
+      if (!plus) { plus = xbtn("stplus", "", addStory); plus.title = "Добавить историю"; plus.setAttribute("aria-label", "Добавить историю"); plus.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'; pav.appendChild(plus); }
+      place(plus, av.offsetLeft + av.offsetWidth - 30, av.offsetTop + av.offsetHeight - 30);
+    });
+  }
+  setInterval(dressHeads, 600);
+
   // регистр username: ключ строчными, а показываем так, как ввели
   const typed = {};
   const keepCase = (e) => { const v = String(e.target.value || "").trim().replace(/^@/, ""); if (!/^[A-Za-z0-9_]{3,32}$/.test(v)) return; typed[v.toLowerCase()] = v; const o = read("usernames/" + v.toLowerCase()); if (e.type === "change" && me && o && (o === me.uid || channels[String(o).replace(/^ch:/, "")]?.owner === me.uid)) set(ref(db, "nameCase/" + v.toLowerCase()), v); };
