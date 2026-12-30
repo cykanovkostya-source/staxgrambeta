@@ -1354,6 +1354,23 @@
   .string { position: absolute; z-index: 2; pointer-events: none; line-height: 0; }
   .stplus { position: absolute; z-index: 12; width: 32px; height: 32px; padding: 4px; border-radius: 50%; border: 3px solid var(--panel); background: #3390ec; cursor: pointer; }
   .stplus svg { display: block; width: 100%; height: 100%; }
+  .pav.framed > .avatar { transform: none !important; will-change: auto !important; z-index: 1 !important; }
+  .pav.framed > .aframe { z-index: 4 !important; transform: translateZ(1px) !important; }
+  .gramic { width: 1.15em; height: 1.15em; vertical-align: -.2em; flex: none; }
+  .wpill { display: flex; align-items: center; gap: 6px; margin: 10px auto 0; padding: 6px 14px; border: 0; border-radius: 20px; background: rgba(0,0,0,.3); color: #fff; font: inherit; font-size: 13px; position: relative; z-index: 6; }
+  .moneyrow { display: flex; align-items: center; gap: 14px; width: calc(100% - 24px); margin: 12px; padding: 14px 18px; border: 0; border-radius: 18px; background: var(--field); color: var(--text); font: inherit; font-size: 16px; } .moneyrow span { flex: 1; text-align: left; } .moneyrow b { color: var(--accent); } .moneyrow .gramic { width: 28px; height: 28px; }
+  .wface { position: relative; min-height: 200px; padding: 22px 52px 16px 20px; border-radius: 26px; color: #fff; text-align: left; overflow: hidden; background: radial-gradient(circle at 60% 40%, #3a3a44, #0b0b0f 70%); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  .wbal { display: flex; align-items: center; gap: 8px; font-size: 30px; } .wbal em { font-style: normal; font-weight: 600; opacity: .7; font-size: 22px; } .wsub { opacity: .6; font-size: 14px; }
+  .wgifts { display: flex; gap: 6px; min-height: 58px; margin-top: 16px; } .wgifts img { width: 54px; height: 54px; object-fit: contain; }
+  .wname { font: 600 15px monospace; text-transform: uppercase; margin-top: 8px; }
+  .waddr { position: absolute; right: 10px; top: 14px; bottom: 14px; writing-mode: vertical-rl; font: 10px monospace; letter-spacing: 1px; opacity: .55; }
+  .c3d-back[data-type="wallet"] { background: radial-gradient(circle, #2c2c34, #08080b); }
+  .sv-head button { display: grid; place-items: center; } .sv-foot { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .nstar { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -.16em; line-height: 0; } .nstar svg { width: 100%; height: 100%; }
+  .wface { padding-right: 44px !important; }
+  .wbal { flex-wrap: nowrap; white-space: nowrap; min-width: 0; gap: 7px !important; min-height: 40px; } .wbal b { font-variant-numeric: tabular-nums; } .wbal em { font-size: .7em !important; } .wbal .gramic { flex: none; }
+  .waddr { right: 8px !important; white-space: pre !important; font-size: 8px !important; line-height: 1.5; letter-spacing: .5px !important; }
+  .mic .gramic { width: 100%; height: 100%; } .mval { margin-left: auto; margin-right: 10px; color: var(--accent); }
 </style>
 </head>
 <body>
@@ -2666,7 +2683,7 @@
       if (current && isDm(current) && current.otherUid === uid) { closeLayer(); return; }
       await goRoot(); openDm(uid);
     } });
-    if (isMe) actions.push({ ic: "camera", label: "Фото", fn: async () => { await goRoot(); openProfile(); $("profChangePhoto").click(); } }, { ic: "edit", label: "Изменить", fn: async () => { await goRoot(); openProfile(); } }, { ic: "gear", label: "Настройки", fn: async () => { await goRoot(); openSettings(); } });
+    if (isMe) actions.push({ ic: "camera", label: "Фото", fn: async () => { await goRoot(); openProfile(); $("profChangePhoto").click(); } }, { ic: "edit", label: "Редактировать", fn: async () => { await goRoot(); openProfile(); } }, { ic: "gear", label: "Настройки", fn: async () => { await goRoot(); openSettings(); } });
     actions.push({ ic: "share", label: "Поделиться", fn: () => copyText(u.username ? "@" + u.username : location.href.split("#")[0] + "#u=" + uid) });
     if (!isMe) {
       let muted = !!(chatsData[dmid] && chatsData[dmid].muted);
@@ -2746,7 +2763,7 @@
     if (own) cards.push(inviteCard(current.id));
     openInfo({
       color: "#8e5cf0", avatar: grAv(current.id, "huge", title), photo: g.photo, name: title, key: current.id,
-      status: members.length + " участн.", actions: [], cards, verified: !!g.verified, topAction: own ? { label: "Изменить", fn: openEditGroup } : null
+      status: members.length + " участн.", actions: [], cards, verified: !!g.verified, topAction: own ? { label: "Редактировать", fn: openEditGroup } : null
     });
     infoCtx.rows = rows;
   }
@@ -2782,7 +2799,7 @@
       b.addEventListener("click", async () => { b.disabled = true; await (subscribed ? unsubscribe(cid) : subscribe(cid)); closeLayer(); });
       wrap.appendChild(b); cards.push(wrap);
     }
-    openInfo({ color: DEF, avatar: chAv(cid, "huge"), photo: ch.photo, name: ch.name, key: cid, status: plSubs(ch.subscribersCount || 0), actions, cards, verified: !!ch.verified, topAction: own ? { label: "Изменить", fn: openChannelEdit } : null });
+    openInfo({ color: DEF, avatar: chAv(cid, "huge"), photo: ch.photo, name: ch.name, key: cid, status: plSubs(ch.subscribersCount || 0), actions, cards, verified: !!ch.verified, topAction: own ? { label: "Редактировать", fn: openChannelEdit } : null });
   }
 
   // ---------- мой профиль ----------
@@ -2924,7 +2941,7 @@
   $("wBack").addEventListener("click", closeLayer);
 
   // ---------- Маркет: номера +888 и коллекционные @username ----------
-  const NUM_PRICE = 10000, UNAME_PRICE = 5000, UNAME_RE = /^[a-z0-9_]{3,20}$/;
+  const NUM_PRICE = 1000, UNAME_PRICE = 500, UNAME_RE = /^[a-z0-9_]{3,20}$/;
   const fmtNum = (d) => { const r = String(d).slice(3); return "+888 " + (r.length === 4 ? r.slice(0, 1) + " " + r.slice(1) : r.length > 4 ? r.slice(0, 4) + " " + r.slice(4) : r); };
   function parseNum(v) { // "+888 0000 0001", "+888 8 888", "0000 0001" -> цифры "888…" (4–11 цифр после 888)
     const raw = String(v || ""), digits = raw.replace(/\D/g, "");
@@ -3088,13 +3105,13 @@
     body.appendChild(verifyCard());
     const nc = mk("div", "mcard"); nc.append(mk("h3", "", "Анонимные номера +888"), mk("p", "", "Номера не привязаны к SIM и уникальны — как на Fragment. Купите новый или найдите на рынке."));
     if (numbersOf(me).length) nc.appendChild(myButton("number", numbersOf(me).length));
-    const nb = mk("button", "primary", "Купить номер · " + fmtN(NUM_PRICE) + " ⭐"); nb.type = "button"; nb.disabled = st < NUM_PRICE;
+    const nb = mk("button", "primary", "Купить номер · " + fmtN(NUM_PRICE) + " GRAM"); nb.type = "button"; nb.disabled = (me.gram || users[me.uid]?.gram || 0) < NUM_PRICE;
     nb.addEventListener("click", buyNumber); nc.appendChild(nb);
-    if (st < NUM_PRICE) nc.appendChild(mk("p", "mnote", "Не хватает " + fmtC(NUM_PRICE - st) + " ⭐"));
+    if ((users[me.uid]?.gram || 0) < NUM_PRICE) nc.appendChild(mk("p", "mnote", "Не хватает " + fmtN(NUM_PRICE - (users[me.uid]?.gram || 0)) + " GRAM"));
     body.appendChild(nc);
     const uc = mk("div", "mcard"); uc.append(mk("h3", "", "Коллекционные @username"), mk("p", "", "Редкие короткие имена: 3–20 символов, a–z, 0–9 и _. Принадлежат только вам."));
     const inp = mk("input", "mi2"); inp.id = "mUname"; inp.placeholder = "@username"; inp.maxLength = 21; inp.autocapitalize = "none"; inp.autocomplete = "off"; inp.value = keep; uc.appendChild(inp);
-    const ub = mk("button", "primary", "Купить @username · " + fmtN(UNAME_PRICE) + " ⭐"); ub.type = "button"; ub.disabled = st < UNAME_PRICE;
+    const ub = mk("button", "primary", "Купить @username · " + fmtN(UNAME_PRICE) + " GRAM"); ub.type = "button"; ub.disabled = (users[me.uid]?.gram || 0) < UNAME_PRICE;
     ub.addEventListener("click", buyUsername); uc.appendChild(ub);
     const ex = me.extraUsernames ? Object.keys(me.extraUsernames) : [];
     if (ex.length) uc.appendChild(myButton("username", ex.length));
@@ -3155,10 +3172,10 @@
     try {
       const cur = (await get(ref(db, "marketListings/" + id))).val();
       if (!cur || cur.price !== l.price || cur.seller !== l.seller) { toast("Лот недоступен или цена изменилась"); return; }
-      const st = await freshStars();
-      if (st < l.price) { toast("Недостаточно звёзд (нужно " + fmtN(l.price) + " ⭐)"); return; }
-      if (!(await confirmBuy(l.kind === "number" ? fmtNum(l.item) : "@" + l.item, l.price))) return;
-      const pay = { [`users/${me.uid}/stars`]: st - l.price, [`users/${me.uid}/purchase`]: id, [`users/${l.seller}/sales/${id}`]: { kind: l.kind, item: l.item, price: l.price, buyer: me.uid, buyerName: me.name, done: true, at: serverTimestamp() } };
+      const st = Number((await get(ref(db, `users/${me.uid}/gram`))).val() || 0);
+      if (st < l.price) { toast("Недостаточно GRAM (нужно " + fmtN(l.price) + " GRAM)"); return; }
+      if (!((gramMode = true), await confirmBuy(l.kind === "number" ? fmtNum(l.item) : "@" + l.item, l.price))) return;
+      const pay = { [`users/${me.uid}/gram`]: st - l.price, [`users/${me.uid}/purchase`]: id, [`users/${l.seller}/sales/${id}`]: { kind: l.kind, item: l.item, price: l.price, buyer: me.uid, buyerName: me.name, done: true, at: serverTimestamp() } };
     const up = l.kind === "number"
       ? { ["marketNumbers/" + l.item]: me.uid, [`users/${me.uid}/anonNumbers/${l.item}`]: { formatted: fmtNum(l.item), price: l.price }, [`users/${l.seller}/anonNumbers/${l.item}`]: null, ["marketListings/" + id]: null }
       : { ["collectibleUsernames/" + l.item]: { owner: me.uid, price: l.price, purchasedAt: Date.now() }, ["usernames/" + l.item]: me.uid, [`users/${me.uid}/extraUsernames/${l.item}`]: { price: l.price, purchasedAt: Date.now() }, [`users/${l.seller}/extraUsernames/${l.item}`]: null, ["marketListings/" + id]: null };
@@ -3177,7 +3194,7 @@
       for (const [lid, sale] of ready) {
         await wset(`users/${me.uid}/claimLid`, lid);
         const cur = await freshStars();
-        await update(ref(db, "users/" + me.uid), { stars: cur + sale.price, ["sales/" + lid]: null, claimLid: null });
+        await update(ref(db, "users/" + me.uid), { ...(sale.kind === "number" || sale.kind === "username" ? { gram: Number((await get(ref(db, "users/" + me.uid + "/gram"))).val() || 0) + sale.price } : { stars: cur + sale.price }), ["sales/" + lid]: null, claimLid: null });
         toast("Получено +" + fmtN(sale.price) + " ⭐ за продажу", true);
       }
     } catch (e) { claimFailAt = Date.now(); toast("Не удалось получить выручку: " + (e.message || e)); }
@@ -3190,16 +3207,16 @@
   async function buyNumber() {
     if (!isAdult()) return;
     if (me.frozen) { toast("❄️ Аккаунт заморожен: режим только для чтения"); return; }
-    let st = await freshStars().catch(() => Number(me.stars || 0));
-    if (st < NUM_PRICE) { toast("Недостаточно звёзд (нужно " + fmtN(NUM_PRICE) + " ⭐)"); return; }
-    if (!(await confirmBuy("Новый номер +888", NUM_PRICE))) return;
+    let st = Number((await get(ref(db, `users/${me.uid}/gram`))).val() || 0);
+    if (st < NUM_PRICE) { toast("Недостаточно GRAM (нужно " + fmtN(NUM_PRICE) + " GRAM)"); return; }
+    if (!((gramMode = true), await confirmBuy("Новый номер +888", NUM_PRICE))) return;
     let d = null, lastErr = null;
     for (let i = 0; i < 8 && !d; i++) {
       const c = genNumber();
       try {
         if ((await get(ref(db, "marketNumbers/" + c))).exists()) continue;
-        st = await freshStars();
-        await update(ref(db), { ["marketNumbers/" + c]: me.uid, [`users/${me.uid}/anonNumbers/${c}`]: { formatted: fmtNum(c), price: NUM_PRICE }, [`users/${me.uid}/stars`]: st - NUM_PRICE, [`users/${me.uid}/purchase`]: "number_" + c }); d = c;
+        st = Number((await get(ref(db, `users/${me.uid}/gram`))).val() || 0);
+        await update(ref(db), { ["marketNumbers/" + c]: me.uid, [`users/${me.uid}/anonNumbers/${c}`]: { formatted: fmtNum(c), price: NUM_PRICE }, [`users/${me.uid}/gram`]: st - NUM_PRICE, [`users/${me.uid}/purchase`]: "number_" + c }); d = c;
       } catch (e) { lastErr = e; }
     }
     if (!d) { toast(lastErr ? "Ошибка: " + (lastErr.message || lastErr) : "Не удалось подобрать свободный номер, попробуйте ещё раз"); return; }
@@ -3210,14 +3227,14 @@
     if (me.frozen) { toast("❄️ Аккаунт заморожен: режим только для чтения"); return; }
     const h = String($("mUname").value || "").replace(/^@/, "").trim().toLowerCase();
     if (!UNAME_RE.test(h)) { toast("Username: 3–20 символов, a-z, 0-9 и _"); return; }
-    let st = await freshStars().catch(() => Number(me.stars || 0));
-    if (st < UNAME_PRICE) { toast("Недостаточно звёзд (нужно " + fmtN(UNAME_PRICE) + " ⭐)"); return; }
-    if (!(await confirmBuy("@" + h, UNAME_PRICE))) return;
+    let st = Number((await get(ref(db, `users/${me.uid}/gram`))).val() || 0);
+    if (st < UNAME_PRICE) { toast("Недостаточно GRAM (нужно " + fmtN(UNAME_PRICE) + " GRAM)"); return; }
+    if (!((gramMode = true), await confirmBuy("@" + h, UNAME_PRICE))) return;
     try {
       const [a, b] = await Promise.all([get(ref(db, "usernames/" + h)), get(ref(db, "collectibleUsernames/" + h))]);
       if (a.exists() || b.exists()) { toast("@" + h + " уже занят"); return; }
-      st = await freshStars();
-      await update(ref(db), { ["collectibleUsernames/" + h]: { owner: me.uid, price: UNAME_PRICE, purchasedAt: Date.now() }, ["usernames/" + h]: me.uid, [`users/${me.uid}/extraUsernames/${h}`]: { price: UNAME_PRICE, purchasedAt: Date.now() }, [`users/${me.uid}/stars`]: st - UNAME_PRICE, [`users/${me.uid}/purchase`]: "username_" + h });
+      st = Number((await get(ref(db, `users/${me.uid}/gram`))).val() || 0);
+      await update(ref(db), { ["collectibleUsernames/" + h]: { owner: me.uid, price: UNAME_PRICE, purchasedAt: Date.now() }, ["usernames/" + h]: me.uid, [`users/${me.uid}/extraUsernames/${h}`]: { price: UNAME_PRICE, purchasedAt: Date.now() }, [`users/${me.uid}/gram`]: st - UNAME_PRICE, [`users/${me.uid}/purchase`]: "username_" + h });
       $("mUname").value = ""; toast("@" + h + " теперь ваш!", true);
     } catch (e) { toast("Ошибка: " + (e.message || e)); }
   }
@@ -5291,7 +5308,7 @@ username юзернейм имя пользователя=Изменить @user
   async function giftToChannel(cid) {
     const id = push(ref(db, "gifts")).key, num = ((await get(ref(db, "giftSeq"))).val() || 0) + 1;
     if (num > GIFT_LIMIT) return toast("Все подарки раскуплены");
-    if (!canPay(GIFT_PRICE) || !(await confirmBuy("Подарок каналу · Plush Pepe #" + num, GIFT_PRICE)) || !canPay(GIFT_PRICE)) return;
+    if (!(await confirmBuy("Подарок каналу · Plush Pepe #" + num, GIFT_PRICE)) || !canPay(GIFT_PRICE)) return;
     await update(ref(db), { ["gifts/" + id]: { owner: "ch:" + cid, num, upgraded: false, from: me.uid }, giftSeq: num, [`users/${me.uid}/stars`]: me.stars - GIFT_PRICE });
     toast("Подарок отправлен каналу", true);
   }
@@ -5487,12 +5504,13 @@ username юзернейм имя пользователя=Изменить @user
       bars.replaceChildren(...list.map((_, k) => { const b = mk("i"); b.appendChild(mk("u")); if (k < i) b.firstChild.style.width = "100%"; return b; }));
       title.textContent = (users[uid]?.name || "") + " · " + new Date(st.ts).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
       if (!own && !st.views?.[me.uid]) set(ref(db, `stories/${uid}/${sid}/views/${me.uid}`), true);
-      foot.textContent = own ? "👁 " + Object.keys(st.views || {}).length + " просмотров" : "";
+      foot.innerHTML = own ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>' + "<span>" + Object.keys(st.views || {}).length + "</span>" : "";
     };
-    const title = mk("b"), sound = xbtn("", "🔊", () => { muted = !muted; if (media) media.muted = muted; sound.textContent = muted ? "🔇" : "🔊"; });
+    const svgBtn = (h, fn) => { const x = xbtn("", "", fn); x.innerHTML = h; return x; };
+    const title = mk("b"), sound = svgBtn('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>', () => { muted = !muted; if (media) media.muted = muted; sound.innerHTML = muted ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16 9.5l5 5M21 9.5l-5 5"/></svg>' : '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>'; });
     head.append(title, sound);
-    if (own) head.appendChild(xbtn("", "🗑", async () => { hold = true; if (confirm("Удалить историю?")) { await set(ref(db, `stories/${uid}/${list[i][0]}`), null); list.splice(i, 1); list.length ? show(Math.min(i, list.length - 1)) : close(); } hold = false; }));
-    head.appendChild(xbtn("", "✕", close));
+    if (own) head.appendChild(svgBtn('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>', async () => { hold = true; if (confirm("Удалить историю?")) { await set(ref(db, `stories/${uid}/${list[i][0]}`), null); list.splice(i, 1); list.length ? show(Math.min(i, list.length - 1)) : close(); } hold = false; }));
+    head.appendChild(svgBtn('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', close));
     stage.addEventListener("pointerdown", () => { down = Date.now(); hold = true; media?.pause?.(); });
     stage.addEventListener("pointerup", (e) => { hold = false; media?.play?.()?.catch(() => {}); if (Date.now() - down < 250) show(e.clientX < innerWidth / 3 ? i - 1 : i + 1); });
     stage.addEventListener("pointercancel", () => { hold = false; media?.play?.()?.catch(() => {}); });
@@ -5534,6 +5552,74 @@ username юзернейм имя пользователя=Изменить @user
     });
   }
   setInterval(dressHeads, 600);
+
+  // ---------- GRAM и кошелёк ----------
+  var gramMode = false;
+  const GRAM_IC = "data:image/png;base64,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", gimg = () => `<img class="gramic" src="${GRAM_IC}" alt="GRAM">`;
+  const myGram = () => Number(users[me.uid]?.gram || 0);
+  const gfmt = (n) => (+n).toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+  const addrOf = (uid) => { let h = 7, out = "UQ"; const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; for (let i = 0; i < 46; i++) { h = (h * 31 + uid.charCodeAt(i % uid.length) + i * 17) >>> 0; out += A[(h >>> 7) % 32]; } return out.match(/.{4}/g).join(" "); };
+  function walletSheet(uid) {
+    const box = mk("div", "pad gsheet wsheet"), front = mk("div", "wface"), own = uid === me.uid, u = users[uid] || {}, bal = Number(u.gram || 0);
+    front.innerHTML = `<div class="wbal">${gimg()}<b></b><em>GRAM</em></div><div class="wsub"></div><div class="wgifts"></div><div class="wname"></div><div class="waddr"></div>`;
+    front.querySelector(".wbal b").textContent = gfmt(bal); front.querySelector(".wsub").textContent = "≈ " + fmtN(Math.round(bal * 100)) + " ⭐"; front.querySelector(".wname").textContent = u.name || ""; { const g = addrOf(uid).split(" "); front.querySelector(".waddr").textContent = g.slice(0, 6).join(" ") + "\n" + g.slice(6).join(" "); }
+    { const t = gfmt(bal), len = t.length, row = front.querySelector(".wbal"); row.style.fontSize = (len <= 6 ? 34 : len <= 9 ? 28 : len <= 12 ? 23 : len <= 16 ? 18 : 14) + "px"; }
+    Object.values(u.pinnedGifts || {}).slice(0, 4).forEach((id) => { if (!gifts[id]) return; const i = mk("img"); i.src = gthumb(gifts[id].m); front.querySelector(".wgifts").appendChild(i); });
+    const holder3 = mk("div"); holder3.appendChild(front); spin3d(front, "wallet"); box.appendChild(holder3);
+    const acts = mk("div", "xacts");
+    if (own) acts.append(xbtn("primary", "Пополнить", topUp), xbtn("primary", "Отправить", () => sendGram()));
+    else acts.append(xbtn("primary", "Отправить деньги", () => sendGram(uid)));
+    box.append(acts, xbtn("xrow", "Копировать адрес кошелька", () => copyText(addrOf(uid).replace(/ /g, "")))); gshow(box);
+  }
+  function topUp() {
+    const box = sheetBox("Пополнить GRAM"), inp = mk("input", "mfind"), info = mk("p", "muted", "100 ⭐ = 1 GRAM"); inp.type = "number"; inp.min = 1; inp.placeholder = "Сколько GRAM";
+    inp.addEventListener("input", () => (info.textContent = "Спишется " + fmtN(Math.floor(+inp.value || 0) * 100) + " ⭐"));
+    box.append(inp, info, xbtn("primary", "Пополнить за звёзды", async () => {
+      const n = Math.floor(+inp.value); if (!(n >= 1 && n <= 1e9)) return toast("Введите количество GRAM");
+      if (!canPay(n * 100)) return;
+      await update(ref(db), { [`users/${me.uid}/stars`]: me.stars - n * 100, [`users/${me.uid}/gram`]: myGram() + n }); toast("Зачислено " + gfmt(n) + " GRAM", true); setTimeout(() => walletSheet(me.uid), 200);
+    })); gshow(box);
+  }
+  function sendGram(to) {
+    const box = sheetBox("Отправить GRAM"), sel = mk("select", "mfind"), inp = mk("input", "mfind"), info = mk("p", "muted", "Комиссия за перевод 20%"); inp.type = "number"; inp.min = 1; inp.placeholder = "Сумма";
+    Object.entries(users).filter(([id]) => id !== me.uid).forEach(([id, x]) => { const o = mk("option", "", x.name || x.username || "Без имени"); o.value = id; sel.appendChild(o); }); if (to) sel.value = to;
+    inp.addEventListener("input", () => { const n = +inp.value || 0; info.textContent = "Получит " + gfmt(n) + " · комиссия " + gfmt(n * 0.2) + " · спишется " + gfmt(n * 1.2) + " GRAM"; });
+    box.append(sel, inp, info, xbtn("primary", "Отправить", async () => {
+      const n = Math.round(+inp.value * 100) / 100, cost = Math.round(n * 120) / 100, r = sel.value;
+      if (!r) return toast("Нужен второй аккаунт на этом устройстве"); if (!(n > 0)) return toast("Введите сумму"); if (me.frozen) return toast("Аккаунт заморожен"); if (myGram() < cost) return toast("Не хватает " + gfmt(cost - myGram()) + " GRAM");
+      await update(ref(db), { [`users/${me.uid}/gram`]: Math.round((myGram() - cost) * 100) / 100, [`users/${r}/gram`]: Math.round((Number(users[r]?.gram || 0) + n) * 100) / 100 }); toast("Отправлено", true); setTimeout(() => walletSheet(me.uid), 200);
+    })); gshow(box);
+  }
+  const NICESTAR = '<svg viewBox="0 0 24 24"><path fill="#ffb81f" stroke="#ffb81f" stroke-width="2" stroke-linejoin="round" d="M12 3l2.600 5.600 6.100.8-4.500 4.200 1.200 6L12 16.700 6.600 19.600l1.200-6-4.500-4.200 6.100-.8z"/></svg>';
+  const starify = (n) => {
+    if (n.nodeType === 3) {
+      if (!n.nodeValue.includes("⭐") || /^(OPTION|TEXTAREA|SCRIPT|STYLE)$/.test(n.parentNode?.nodeName)) return;
+      const f = document.createDocumentFragment();
+      n.nodeValue.split(/⭐\uFE0F?/).forEach((t, i) => { if (i) { const x = mk("span", "nstar"); x.innerHTML = NICESTAR; f.appendChild(x); } if (t) f.appendChild(document.createTextNode(t)); });
+      n.replaceWith(f);
+    } else if (n.nodeType === 1 && !n.closest("svg")) [...n.childNodes].forEach(starify);
+  };
+  new MutationObserver((list) => list.forEach((m) => (m.type === "characterData" ? starify(m.target) : m.addedNodes.forEach(starify)))).observe(document.body, { childList: true, characterData: true, subtree: true });
+  starify(document.body);
+  const lotPrice = priceTag;
+  priceTag = (n) => { const e = lotPrice(n); if (gramMode) e.innerHTML = gimg() + "<b>" + fmtN(n) + "</b>"; return e; };
+  const inGram = (f) => function (...a) { gramMode = true; try { return f.apply(this, a); } finally { gramMode = false; } };
+  renderListings = inGram(renderListings); openLot = inGram(openLot);
+  const baseConfirm = confirmBuy;
+  confirmBuy = function (...a) { try { return baseConfirm.apply(this, a); } finally { gramMode = false; } };
+  setInterval(() => {
+    if (!me) return;
+    document.querySelectorAll(".phead").forEach((head) => {
+      const info = head.closest("#iBody"); if (info?.dataset.kind) return; const uid = info ? infoCtx?.uid : me.uid; if (!uid || !users[uid]) return;
+      let pill = head.querySelector(":scope > .wpill"); if (!pill) { pill = xbtn("wpill", "", () => walletSheet(pill.dataset.uid)); head.appendChild(pill); }
+      const state = uid + ":" + (users[uid].gram || 0); if (pill.dataset.s !== state) { pill.dataset.s = state; pill.dataset.uid = uid; pill.innerHTML = "Баланс: " + gimg() + "<b>" + gfmt(users[uid].gram || 0) + "</b> ›"; }
+    });
+  }, 600);
+  const moneySettings = renderSettings;
+  renderSettings = function (...a) { moneySettings(...a); const row = xbtn("moneyrow", "", () => walletSheet(me.uid)); const prem = [...$("sBody").querySelectorAll("button, .row, [role=button]")].find((e) => e.textContent.includes("Premium и"));
+    if (!prem) { row.innerHTML = gimg() + "<span>Деньги</span><b>" + gfmt(myGram()) + "</b>"; return $("sBody").appendChild(row); }
+    const c = prem.cloneNode(true), walk = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode())) if (n.nodeValue.includes("Premium")) { n.nodeValue = "Деньги"; n.parentNode.after(mk("b", "mval", gfmt(myGram()))); break; }
+    const ic = c.firstElementChild; ic.innerHTML = gimg(); ic.classList.add("mic"); c.addEventListener("click", () => walletSheet(me.uid)); prem.after(c); };
 
   // регистр username: ключ строчными, а показываем так, как ввели
   const typed = {};
