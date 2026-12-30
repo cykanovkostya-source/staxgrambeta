@@ -1371,6 +1371,11 @@
   .wbal { flex-wrap: nowrap; white-space: nowrap; min-width: 0; gap: 7px !important; min-height: 40px; } .wbal b { font-variant-numeric: tabular-nums; } .wbal em { font-size: .7em !important; } .wbal .gramic { flex: none; }
   .waddr { right: 8px !important; white-space: pre !important; font-size: 8px !important; line-height: 1.5; letter-spacing: .5px !important; }
   .mic .gramic { width: 100%; height: 100%; } .mval { margin-left: auto; margin-right: 10px; color: var(--accent); }
+  .curseg { display: flex; gap: 8px; margin: 10px 0; width: 100%; grid-column: 1 / -1; } .curseg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; border: 2px solid var(--line); border-radius: 14px; background: none; color: var(--text); font: inherit; font-weight: 700; } .curseg button.on { border-color: var(--accent); background: rgba(51,144,236,.16); }
+  .tginfo { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 8px 14px 14px; }
+  .tgicon { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: #2396ee; color: #fff; font-size: 54px; line-height: 1; overflow: hidden; } .tgicon .gramic { width: 100%; height: 100%; }
+  .tgtitle { margin: 0; font-size: 17px; font-weight: 700; } .tgtitle a { color: var(--accent); } .tgsub { margin: 0; font-size: 14px; }
+  .tgchip { display: flex; align-items: center; gap: 8px; padding: 4px 16px 4px 4px; border: 0; border-radius: 30px; background: var(--field); color: var(--text); font: inherit; } .tgchip .avatar { width: 32px !important; height: 32px !important; min-width: 32px !important; min-height: 32px !important; font-size: 14px !important; }
 </style>
 </head>
 <body>
@@ -2693,7 +2698,7 @@
     }
     const info = mk("div", "cardbox");
     const an = activeNumberOf(u);
-    if (an) info.appendChild(cardRow("Коллекционный номер", numEl(an), () => copyText(fmtNum(an), "Номер скопирован"), "phone"));
+    if (an) info.appendChild(cardRow("Коллекционный номер", numEl(an), () => numInfo(uid, an), "phone"));
     const unr = userNameRow(u); if (unr) info.appendChild(unr);
     info.appendChild(cardRow("О себе", u.about || "—", null, "info"));
     if (u.birthday) info.appendChild(cardRow("Дата рождения", fmtBirth(u.birthday), null, "info"));
@@ -2965,7 +2970,7 @@
     const price = (h) => (u.extraUsernames && u.extraUsernames[h] && u.extraUsernames[h].price) || UNAME_PRICE;
     const r = mk("div", "crow ic tap"), cb = mk("div", "cb");
     const v = mk("div", "cv"), a = mk("span", "ulink" + (mainColl ? "" : " uprim"), "@" + main); v.appendChild(a); cb.append(v, mk("small", "cl", "Имя пользователя"));
-    r.addEventListener("click", () => (mainColl ? usernameSheet(main, price(main)) : copyText("@" + main, "Скопировано: @" + main)));
+    r.addEventListener("click", () => { const rec = read("collectibleUsernames/" + String(main).toLowerCase()); if (mainColl || rec) usernameSheet(main, price(main) || rec?.price); else copyText("@" + main, "Скопировано: @" + main); });
     if (others.length) {
       const al = mk("div", "also"); al.appendChild(mk("span", "alsol", "а также"));
       others.forEach((h) => al.appendChild(uchip(h, (e) => { e.stopPropagation(); usernameSheet(h, price(h)); })));
@@ -3137,7 +3142,7 @@
       const sn = mk("small", "", ""); const sname = mk("span", "", nameOf(l.seller, l.sellerName)); badges(sname, users[l.seller]); sn.appendChild(sname);
       li.append(nm, sn);
       const mine = l.seller === me.uid;
-      const b = mk("button", mine ? "primary ghost" : "primary", mine ? "Снять с продажи" : "Купить за " + fmtN(l.price) + " ⭐"); b.type = "button";
+      const b = mk("button", mine ? "primary ghost" : "primary", mine ? "Снять с продажи" : "Купить за " + fmtN(l.price) + " " + curBtn(curOf(l))); b.type = "button";
       if (!mine) b.disabled = (me.stars || 0) < l.price;
       b.addEventListener("click", () => (mine ? wset("marketListings/" + id, null).then(() => toast("Снято с продажи", true)).catch((e) => toast("Ошибка: " + (e.message || e))) : buyListing(id, l)));
       card.dataset.k = String(l.item); card.dataset.kind = l.kind; card.classList.toggle("mine", mine); card.addEventListener("click", (e) => { if (!e.target.closest("button")) openLot(id, l); }); if (mSort === "fav" && !favs().includes(id)) return; card.append(uAv(l.seller, ""), li, priceTag(l.price), b); if (!mine) b.textContent = "Купить"; grid.appendChild(card);
@@ -3159,7 +3164,7 @@
       if (!isFinite(price) || price < 100) { toast("Минимальная цена — 100 ⭐"); return; }
       if (price > 1e12) { toast("Слишком большая цена"); return; }
       await closeLayerAsync();
-      wset("marketListings/" + kind + "_" + item, { kind, item, price, seller: me.uid, sellerName: me.name, createdAt: serverTimestamp() })
+      wset("marketListings/" + kind + "_" + item, { kind, item, price, cur: pickCur, seller: me.uid, sellerName: me.name, createdAt: serverTimestamp() })
         .then(() => toast("Лот выставлен", true)).catch((e) => toast(/permission/i.test(e.message || "") ? "Не удалось выставить (лот уже выставлен или это не ваш актив): " + e.message : "Ошибка: " + e.message));
     });
     box.append(t, sel, p, ok, no); openSheet(box);
@@ -3172,10 +3177,10 @@
     try {
       const cur = (await get(ref(db, "marketListings/" + id))).val();
       if (!cur || cur.price !== l.price || cur.seller !== l.seller) { toast("Лот недоступен или цена изменилась"); return; }
-      const st = Number((await get(ref(db, `users/${me.uid}/gram`))).val() || 0);
-      if (st < l.price) { toast("Недостаточно GRAM (нужно " + fmtN(l.price) + " GRAM)"); return; }
-      if (!((gramMode = true), await confirmBuy(l.kind === "number" ? fmtNum(l.item) : "@" + l.item, l.price))) return;
-      const pay = { [`users/${me.uid}/gram`]: st - l.price, [`users/${me.uid}/purchase`]: id, [`users/${l.seller}/sales/${id}`]: { kind: l.kind, item: l.item, price: l.price, buyer: me.uid, buyerName: me.name, done: true, at: serverTimestamp() } };
+      const st = Number((await get(ref(db, `users/${me.uid}/${curOf(l)}`))).val() || 0);
+      if (st < l.price) { toast("Недостаточно: нужно " + fmtN(l.price) + " " + curName(curOf(l))); return; }
+      if (!((gramMode = curOf(l) === "gram"), await confirmBuy(l.kind === "number" ? fmtNum(l.item) : "@" + l.item, l.price))) return;
+      const pay = { [`users/${me.uid}/${curOf(l)}`]: st - l.price, [`users/${me.uid}/purchase`]: id, [`users/${l.seller}/sales/${id}`]: { cur: curOf(l), kind: l.kind, item: l.item, price: l.price, buyer: me.uid, buyerName: me.name, done: true, at: serverTimestamp() } };
     const up = l.kind === "number"
       ? { ["marketNumbers/" + l.item]: me.uid, [`users/${me.uid}/anonNumbers/${l.item}`]: { formatted: fmtNum(l.item), price: l.price }, [`users/${l.seller}/anonNumbers/${l.item}`]: null, ["marketListings/" + id]: null }
       : { ["collectibleUsernames/" + l.item]: { owner: me.uid, price: l.price, purchasedAt: Date.now() }, ["usernames/" + l.item]: me.uid, [`users/${me.uid}/extraUsernames/${l.item}`]: { price: l.price, purchasedAt: Date.now() }, [`users/${l.seller}/extraUsernames/${l.item}`]: null, ["marketListings/" + id]: null };
@@ -3194,7 +3199,7 @@
       for (const [lid, sale] of ready) {
         await wset(`users/${me.uid}/claimLid`, lid);
         const cur = await freshStars();
-        await update(ref(db, "users/" + me.uid), { ...(sale.kind === "number" || sale.kind === "username" ? { gram: Number((await get(ref(db, "users/" + me.uid + "/gram"))).val() || 0) + sale.price } : { stars: cur + sale.price }), ["sales/" + lid]: null, claimLid: null });
+        await update(ref(db, "users/" + me.uid), { ...(sale.cur === "gram" ? { gram: Number((await get(ref(db, "users/" + me.uid + "/gram"))).val() || 0) + sale.price } : { stars: cur + sale.price }), ["sales/" + lid]: null, claimLid: null });
         toast("Получено +" + fmtN(sale.price) + " ⭐ за продажу", true);
       }
     } catch (e) { claimFailAt = Date.now(); toast("Не удалось получить выручку: " + (e.message || e)); }
@@ -5275,7 +5280,7 @@ username юзернейм имя пользователя=Изменить @user
     box.append(inp, xbtn("primary", "Выставить на рынок", async () => {
       const price = Math.floor(+inp.value); if (!(price >= 100 && price <= 1e9)) return toast("Цена от 100 ⭐");
       if (holder(gifts[id]) !== me.uid || me.frozen) return toast("Сейчас нельзя");
-      await update(ref(db), { ["marketListings/gift_" + id]: { kind: "gift", item: id, price, seller: me.uid, createdAt: Date.now() } });
+      await update(ref(db), { ["marketListings/gift_" + id]: { kind: "gift", item: id, price, cur: pickCur, seller: me.uid, createdAt: Date.now() } });
       await closeLayerAsync(); toast("Подарок на Рынке NFT", true);
     })); gshow(box);
   }
@@ -5293,12 +5298,9 @@ username юзернейм имя пользователя=Изменить @user
     const grid = mk("div", "ngrid"), lots = Object.entries(listings).filter(([, l]) => l?.kind === "gift" && gifts[l.item]?.upgraded && holder(gifts[l.item]) === l.seller).sort((a, b) => b[1].createdAt - a[1].createdAt);
     lots.forEach(([lid, l]) => {
       const g = gifts[l.item], mine = l.seller === me.uid, card = mk("div", "ncard");
-      card.append(tile(g, () => openGift(l.item)), mk("b", "", MODELS[g.m]?.[0] || "NFT"), mk("small", "", nameOf(l.seller, "")), xbtn("primary", mine ? "Снять" : fmtN(l.price) + " ⭐", async () => {
+      card.append(tile(g, () => openGift(l.item)), mk("b", "", MODELS[g.m]?.[0] || "NFT"), mk("small", "", nameOf(l.seller, "")), xbtn("primary", mine ? "Снять" : fmtN(l.price) + " " + curBtn(curOf(l)), async () => {
         if (mine) return update(ref(db), { ["marketListings/" + lid]: null }).then(() => renderMarket(true));
-        if (!canPay(l.price) || !(await confirmBuy(gname(g), l.price))) return;
-        if (holder(gifts[l.item]) !== l.seller || !listings[lid] || !canPay(l.price)) return toast("Лот уже недоступен");
-        await update(ref(db), { ...release(l.item, l.seller), [`gifts/${l.item}/owner`]: me.uid, [`users/${me.uid}/stars`]: me.stars - l.price, [`users/${l.seller}/stars`]: (users[l.seller]?.stars || 0) + l.price });
-        toast("Подарок ваш!", true); setTimeout(() => renderMarket(true), 400);
+        await buyLot(l.item); setTimeout(() => renderMarket(true), 400);
       }));
       grid.appendChild(card);
     });
@@ -5344,9 +5346,11 @@ username юзернейм имя пользователя=Изменить @user
   const ic24 = (d) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   const lotOf = (id) => { const l = listings["gift_" + id]; return l && gifts[id]?.upgraded && holder(gifts[id]) === l.seller ? l : null; };
   async function buyLot(id) {
-    const l = lotOf(id); if (!l || !canPay(l.price) || !(await confirmBuy(gname(gifts[id]), l.price))) return;
-    if (!lotOf(id) || !canPay(l.price)) return toast("Лот уже недоступен");
-    await update(ref(db), { ...release(id, l.seller), [`gifts/${id}/owner`]: me.uid, [`users/${me.uid}/stars`]: me.stars - l.price, [`users/${l.seller}/stars`]: (users[l.seller]?.stars || 0) + l.price });
+    const l = lotOf(id); if (!l) return;
+    const c = curOf(l), bal = () => Number(users[me.uid]?.[c] || 0), ok = () => (me.frozen ? (toast("Аккаунт заморожен"), false) : bal() >= l.price || (toast("Не хватает " + fmtN(l.price - bal()) + " " + curName(c)), false));
+    gramMode = c === "gram"; if (!(await confirmBuy(gname(gifts[id]), l.price)) || !ok()) return;
+    if (!lotOf(id)) return toast("Лот уже недоступен");
+    await update(ref(db), { ...release(id, l.seller), [`gifts/${id}/owner`]: me.uid, [`users/${me.uid}/${c}`]: bal() - l.price, [`users/${l.seller}/${c}`]: Number(users[l.seller]?.[c] || 0) + l.price });
     toast("Подарок ваш!", true);
   }
   const prevOpen = openGift;
@@ -5380,7 +5384,7 @@ username юзернейм имя пользователя=Изменить @user
   };
   const priceTags = (box, owner) => box.querySelectorAll(".ttile").forEach((t) => {
     const num = t.querySelector(".rib")?.textContent, hit = Object.entries(gifts).find(([, g]) => g?.owner === owner && "#" + fmtN(g.num) === num), lot = hit && lotOf(hit[0]);
-    if (lot) { t.classList.add("onsale"); t.querySelector(".rib").textContent = "продаётся"; t.appendChild(mk("span", "gprice", "⭐ " + fmtN(lot.price))); }
+    if (lot) { t.classList.add("onsale"); t.querySelector(".rib").textContent = "продаётся"; { const tag = mk("span", "gprice"); tag.innerHTML = curOf(lot) === "gram" ? gimg() + " " + fmtN(lot.price) : "⭐ " + fmtN(lot.price); t.appendChild(tag); } }
   });
   const prevFill = fillGifts;
   fillGifts = function (box, uid) { prevFill(box, uid); priceTags(box, uid); };
@@ -5621,6 +5625,51 @@ username юзернейм имя пользователя=Изменить @user
     const c = prem.cloneNode(true), walk = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode())) if (n.nodeValue.includes("Premium")) { n.nodeValue = "Деньги"; n.parentNode.after(mk("b", "mval", gfmt(myGram()))); break; }
     const ic = c.firstElementChild; ic.innerHTML = gimg(); ic.classList.add("mic"); c.addEventListener("click", () => walletSheet(me.uid)); prem.after(c); };
 
+  // ---------- валюта продажи и окна коллекционных имён ----------
+  var pickCur = "stars";
+  const curOf = (l) => l?.cur || (l?.kind === "gift" ? "stars" : "gram");
+  const curName = (c) => (c === "gram" ? "GRAM" : "звёзд"), curBtn = (c) => (c === "gram" ? "GRAM" : "⭐");
+  const addPicker = (btn) => {
+    if (btn.dataset.pick || !/Выставить/.test(btn.textContent) || !btn.closest("#sheet")) return; btn.dataset.pick = 1;
+    pickCur = "stars"; const seg = mk("div", "curseg"), inp = btn.parentNode.querySelector("input");
+    [["stars", "⭐ Stars"], ["gram", "GRAM"]].forEach(([c, label]) => { const b = mk("button", c === pickCur ? "on" : ""); b.type = "button"; if (c === "gram") b.innerHTML = gimg() + " GRAM"; else b.textContent = label; b.addEventListener("click", () => { pickCur = c; [...seg.children].forEach((x) => x.classList.toggle("on", x === b)); if (inp) inp.placeholder = "Цена в " + (c === "gram" ? "GRAM" : "звёздах") + " (от 100)"; }); seg.appendChild(b); });
+    btn.before(seg);
+  };
+  new MutationObserver(() => document.querySelectorAll("#sheet button:not([data-pick])").forEach(addPicker)).observe($("sheet"), { childList: true, subtree: true });
+  const paintCur = () => document.querySelectorAll("#mBody .lcard").forEach((c) => {
+    const l = listings[c.dataset.kind + "_" + c.dataset.k], tag = c.querySelector(".ptag"); if (!l || !tag) return;
+    const want = curOf(l); if (tag.dataset.cur === want) return; tag.dataset.cur = want; tag.innerHTML = (want === "gram" ? gimg() : "⭐ ") + "<b>" + fmtN(l.price) + "</b>";
+  });
+  new MutationObserver(paintCur).observe($("mBody"), { childList: true, subtree: true });
+  const curLot = openLot;
+  openLot = function (id, l) { curLot(id, l); gramMode = false; const t = document.querySelector("#sheet .gsheet .lothero .ptag"); if (t) t.innerHTML = (curOf(l) === "gram" ? gimg() : "⭐ ") + "<b>" + fmtN(l.price) + "</b>"; };
+  function tgHead(isName, value, ownerId, price, when) {
+    const head = mk("div", "tginfo"), u = users[ownerId] || me, chip = xbtn("tgchip", "", () => {});
+    chip.append(makeAvatar((u.name || "?")[0].toUpperCase(), ownerId, "sm"), mk("span", "", u.name || ""));
+    const icon = mk("div", "tgicon"); if (isName) icon.textContent = "@"; else icon.innerHTML = gimg();
+    const title = mk("p", "tgtitle"); title.append(mk("a", "", value), document.createTextNode(isName ? " — коллекционное имя пользователя, принадлежащее" : " — коллекционный номер телефона, принадлежащий"));
+    const info = mk("p", "tgsub"); info.innerHTML = (isName ? "Это имя приобретено" : "Этот номер приобретён") + " на <b>Staxgram Маркет</b>" + (when ? " " + new Date(when).toLocaleString("ru-RU", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "") + (price ? " за " + gimg() + " <b>" + fmtN(price) + "</b> GRAM" : "");
+    head.append(icon, title, chip, info); return head;
+  }
+  const swapHead = (head) => { const box = document.querySelector("#sheet.open .pad") || document.querySelector("#sheet .pad"); if (!box) return; while (box.firstElementChild && box.firstElementChild.tagName !== "BUTTON") box.firstElementChild.remove(); box.prepend(head); };
+  function numInfo(uid, an) {
+    const box = mk("div", "pad");
+    box.append(tgHead(false, fmtNum(an), uid, users[uid]?.anonNumbers?.[an]?.price), xbtn("primary", "Скопировать номер", async () => { copyText(fmtNum(an), "Номер скопирован"); await closeLayerAsync(); }));
+    gshow(box);
+  }
+  const baseOwn = ownUsernameSheet;
+  ownUsernameSheet = function (h, ...a) {
+    baseOwn(h, ...a); const low = String(h).toLowerCase(), rec = read("collectibleUsernames/" + low) || {};
+    swapHead(tgHead(true, "@" + (read("nameCase/" + low) || h), me.uid, rec.price || me.extraUsernames?.[h]?.price, rec.purchasedAt));
+  };
+  const baseName = usernameSheet;
+  usernameSheet = function (handle, price) {
+    baseName(handle, price);
+    const h = String(handle).toLowerCase(), owner = Object.keys(users).find((id) => users[id].extraUsernames?.[h] || users[id].username === h) || me.uid, rec = read("collectibleUsernames/" + h) || {};
+    swapHead(tgHead(true, "@" + (read("nameCase/" + h) || handle), owner, rec.price || price, rec.purchasedAt));
+  };
+  const baseNum = numberSheet;
+  numberSheet = function (...a) { baseNum(...a); const an = activeNumberOf(me); if (an) swapHead(tgHead(false, fmtNum(an), me.uid, me.anonNumbers?.[an]?.price || users[me.uid]?.anonNumbers?.[an]?.price)); };
   // регистр username: ключ строчными, а показываем так, как ввели
   const typed = {};
   const keepCase = (e) => { const v = String(e.target.value || "").trim().replace(/^@/, ""); if (!/^[A-Za-z0-9_]{3,32}$/.test(v)) return; typed[v.toLowerCase()] = v; const o = read("usernames/" + v.toLowerCase()); if (e.type === "change" && me && o && (o === me.uid || channels[String(o).replace(/^ch:/, "")]?.owner === me.uid)) set(ref(db, "nameCase/" + v.toLowerCase()), v); };
