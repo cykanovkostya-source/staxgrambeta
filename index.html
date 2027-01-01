@@ -5694,6 +5694,8 @@ username юзернейм имя пользователя=Изменить @user
   document.addEventListener("click", (e) => {
     const t = e.target, txt = (t.textContent || "").trim(), m = /^@([A-Za-z0-9_]{3,32}),?$/.exec(txt);
     if (!m || !me || !t.closest("#iBody, .page") || t.closest("#sheet, #mBody, #chat, input, textarea")) return;
+    // при редактировании профиля работает прежнее окно: позиция и «Скрыть»
+    if (t.closest("#iBody, .page").querySelector('input[placeholder="@username"]')) return;
     const low = m[1].toLowerCase(), rec = read("collectibleUsernames/" + low);
     let key = null; for (const u of Object.values(users)) { key = Object.keys(u.extraUsernames || {}).find((k) => k.toLowerCase() === low); if (key) break; }
     if (!rec && !key) return;
