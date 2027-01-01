@@ -1377,6 +1377,23 @@
   .tgtitle { margin: 0; font-size: 17px; font-weight: 700; } .tgtitle a { color: var(--accent); } .tgsub { margin: 0; font-size: 14px; }
   .tgchip { display: flex; align-items: center; gap: 8px; padding: 4px 16px 4px 4px; border: 0; border-radius: 30px; background: var(--field); color: var(--text); font: inherit; } .tgchip .avatar { width: 32px !important; height: 32px !important; min-width: 32px !important; min-height: 32px !important; font-size: 14px !important; }
   .page .actions .actb { min-width: 0; padding-left: 2px !important; padding-right: 2px !important; font-size: clamp(9.5px, 2.7vw, 12px) !important; white-space: nowrap; letter-spacing: -.1px; }
+  /* чёрная карточка username / number */
+  #mBody .lcard .li, #mBody .lcard[data-kind="number"] .li, .lotview .lothero, .lotview .lothero[data-type="number"] { background: radial-gradient(120% 90% at 50% -10%, rgba(90,160,255,.28), transparent 60%), linear-gradient(155deg, #23232b, #050507 65%) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 12px 28px rgba(0,0,0,.45) !important; }
+  #mBody .lcard[data-kind="number"] .li, .lotview .lothero[data-type="number"] { background: radial-gradient(120% 90% at 50% -10%, rgba(40,220,190,.24), transparent 60%), linear-gradient(155deg, #23232b, #050507 65%) !important; }
+  .c3d-back, .c3d-back[data-type="number"] { background: radial-gradient(rgba(255,255,255,.08) 1.5px, transparent 2px) 0 0 / 22px 22px, linear-gradient(320deg, #050507, #26262f) !important; }
+  #mBody .lcard .li b, .lotview .lothero > b { background: linear-gradient(180deg, #fff 30%, #b9c3d6); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  #mBody .lcard .li b * { -webkit-text-fill-color: #fff; }
+  /* баланс */
+  #mBody .wcard { background: radial-gradient(90% 70% at 100% 0, rgba(255,70,170,.35), transparent 60%), radial-gradient(90% 80% at 0 100%, rgba(0,190,255,.3), transparent 60%), linear-gradient(160deg, #1b1b33, #08080f) !important; color: #fff; }
+  .wcard .w-bal { background: none !important; padding: 0 !important; margin: 10px 0 !important; }
+  .wextra { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; position: relative; z-index: 2; }
+  .wcell { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px; border-radius: 18px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); } .wcell small { opacity: .6; font-size: 12px; } .wcell b { color: #fff; font-size: 15px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .wbtn { min-height: 46px; border: 0; border-radius: 30px; background: #fff; color: #111; font: inherit; font-weight: 700; } .wbtn.ghost { background: rgba(255,255,255,.14); color: #fff; }
+  /* интерфейс маркета */
+  #mBody .mcard { border-radius: 26px !important; background: linear-gradient(180deg, rgba(255,255,255,.05), transparent 50%), var(--panel) !important; }
+  .quick > * { min-height: 90px; border-radius: 24px !important; font-weight: 600; } .quick i { box-shadow: 0 8px 18px rgba(0,0,0,.35); }
+  .giftbanner { position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.2) !important; } .giftbanner::after { content: "›"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 34px; color: rgba(255,255,255,.8); }
+  .vplan, .vkinds button { background-color: rgba(128,128,128,.1); }
 </style>
 </head>
 <body>
@@ -5673,6 +5690,26 @@ username юзернейм имя пользователя=Изменить @user
   };
   const baseNum = numberSheet;
   numberSheet = function (...a) { baseNum(...a); const an = activeNumberOf(me); if (an) swapHead(tgHead(false, fmtNum(an), me.uid, me.anonNumbers?.[an]?.price || users[me.uid]?.anonNumbers?.[an]?.price)); };
+  // любой коллекционный @username открывает окно с ценой, а не копируется
+  document.addEventListener("click", (e) => {
+    const t = e.target, txt = (t.textContent || "").trim(), m = /^@([A-Za-z0-9_]{3,32}),?$/.exec(txt);
+    if (!m || !me || !t.closest("#iBody, .page") || t.closest("#sheet, #mBody, #chat, input, textarea")) return;
+    const low = m[1].toLowerCase(), rec = read("collectibleUsernames/" + low);
+    let key = null; for (const u of Object.values(users)) { key = Object.keys(u.extraUsernames || {}).find((k) => k.toLowerCase() === low); if (key) break; }
+    if (!rec && !key) return;
+    e.preventDefault(); e.stopImmediatePropagation(); usernameSheet(key || low, rec?.price);
+  }, true);
+  // карточка баланса: точная сумма звёзд, GRAM и кошелёк
+  setInterval(() => {
+    const card = me && document.querySelector("#mBody .wcard"); if (!card) return;
+    const u = users[me.uid] || me, state = (u.stars || 0) + ":" + (u.gram || 0); let box = card.querySelector(".wextra");
+    if (box?.dataset.s === state) return;
+    if (!box) { box = mk("div", "wextra"); (card.querySelector(".w-bal") || card.lastElementChild).after(box); }
+    box.dataset.s = state; const stars = mk("div", "wcell"), gram = mk("div", "wcell");
+    stars.append(mk("small", "", "Stars"), mk("b", "", "⭐ " + fmtN(u.stars || 0)));
+    const g = mk("b"); g.innerHTML = gimg() + " " + gfmt(u.gram || 0); gram.append(mk("small", "", "GRAM"), g);
+    box.replaceChildren(stars, gram, xbtn("wbtn", "Пополнить GRAM", topUp), xbtn("wbtn ghost", "Кошелёк", () => walletSheet(me.uid)));
+  }, 500);
   // регистр username: ключ строчными, а показываем так, как ввели
   const typed = {};
   const keepCase = (e) => { const v = String(e.target.value || "").trim().replace(/^@/, ""); if (!/^[A-Za-z0-9_]{3,32}$/.test(v)) return; typed[v.toLowerCase()] = v; const o = read("usernames/" + v.toLowerCase()); if (e.type === "change" && me && o && (o === me.uid || channels[String(o).replace(/^ch:/, "")]?.owner === me.uid)) set(ref(db, "nameCase/" + v.toLowerCase()), v); };
